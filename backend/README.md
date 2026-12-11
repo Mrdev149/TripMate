@@ -54,14 +54,14 @@ All routes below are relative to the application base URL. The security filter c
 | Authentication | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `PATCH /auth/change-password` |
 | Trips and members | `POST /api/trips`, `GET /api/trips`, `GET /api/trips/{tripId}`, `PATCH /api/trips/{tripId}`, `DELETE /api/trips/{tripId}`, `GET /api/trips/{tripId}/members`, `PATCH /api/trips/{tripId}/members/{userId}/role`, `DELETE /api/trips/{tripId}/members/{userId}` |
 | Itineraries | Under `/api/trips/{tripId}/itineraries`: create/list itineraries; get, update, or delete an itinerary by ID; create/list/update/delete its activities. |
-| Invitations | Under `/api/trips/{tripId}/invitations`: `POST` to invite; `POST /accept?token=...` or `POST /reject?token=...` to respond. |
+| Invitations | Under `/api/trips/{tripId}/invitations`: `POST` to invite; `POST /accept?token=...` or `POST /reject?token=...` to respond. Public `GET /api/invitations/lookup?token=...` resolves the trip ID from an email link. |
 | Expenses | `POST /api/trips/{tripId}/expenses`; `GET /api/trips/{tripId}/balances` |
 | Settlements | The current controller maps creation to `POST /api/trips/{tripId}/settlements/settlements` (the `settlements` path segment is repeated in the controller mappings). |
 | Documents | Under `/api/trips/{tripId}/documents`: `POST` multipart upload (`file` field), `GET` list, `GET /{documentId}/download`, `DELETE /{documentId}`. |
 | Notifications | `GET /api/notifications`; `PATCH /api/notifications/{notificationId}/read` |
 | Admin users | Under `/api/admin/users`: `GET` list, `GET /{id}`, `PATCH /{id}`, `PATCH /{id}/status`, `PATCH /{id}/reset-password`, `DELETE /{id}`. |
 
-There is no expense-list endpoint, settlement-list endpoint, or pending-invitation-list endpoint. The frontend uses the balances endpoint after expense/settlement changes, and invitation responses are handled from the emailed token link; it does not invent a history or pending-invitation route. `GET /auth/me` returns the authenticated account profile and role because the login response and JWT do not include them.
+There is no expense-list endpoint, settlement-list endpoint, or pending-invitation-list endpoint. The frontend uses the balances endpoint after expense/settlement changes and handles invitation responses from emailed token links; it does not invent a history or pending-invitation route. The invitation email contains only a token, so the public read-only lookup returns the matching trip ID and status needed to call the trip-scoped accept/reject routes. `GET /auth/me` returns the authenticated account profile and role because the login response and JWT do not include them.
 
 ## Technology and configuration
 

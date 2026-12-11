@@ -133,6 +133,16 @@ public class TripInvitationService {
         return toResponse(savedInvitation);
     }
 
+    @Transactional(readOnly = true)
+    public InvitationResponse lookupInvitation(String token){
+        TripInvitation invitation = getInvitationByToken(token);
+        if (invitation.getStatus()==InvitationStatus.PENDING
+                && !invitation.getExpiresAt().isAfter(LocalDateTime.now())){
+            throw new ResponseStatusException(HttpStatus.GONE,"Invitation has expired");
+        }
+        return toResponse(invitation);
+    }
+
     private User getUser(String email){
         return userRepository.findByEmail(email)
                 .orElseThrow(()->
