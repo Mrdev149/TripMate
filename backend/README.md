@@ -17,7 +17,7 @@ TripMate is a Spring Boot REST API for planning trips with other people. It prov
 
 ## Architecture
 
-The application is a Java 25 / Spring Boot 4.1.1 service built with Maven. It uses Spring MVC for HTTP endpoints, Spring Security and JJWT for authentication, Spring Data JPA for persistence, MySQL for relational data, and Flyway for schema migrations. DTOs separate API request/response shapes from JPA entities.
+The application is a Java 21 / Spring Boot 4.1.1 service built with Maven. It uses Spring MVC for HTTP endpoints, Spring Security and JJWT for authentication, Spring Data JPA for persistence, MySQL for relational data, and Flyway for schema migrations. DTOs separate API request/response shapes from JPA entities.
 
 The Java packages are organized by feature. Most features follow the same layering:
 
@@ -65,7 +65,7 @@ There is no expense-list endpoint, settlement-list endpoint, or pending-invitati
 
 ## Technology and configuration
 
-- **Runtime and framework**: Java 25, Spring Boot 4.1.1, Spring MVC, Spring Security, Bean Validation
+- **Runtime and framework**: Java 21, Spring Boot 4.1.1, Spring MVC, Spring Security, Bean Validation
 - **Persistence**: MySQL, Spring Data JPA, Flyway SQL migrations (`src/main/resources/db/migration`)
 - **Boilerplate reduction**: Lombok
 - **Authentication**: JJWT 0.12.6 and BCrypt password encoding
@@ -97,7 +97,7 @@ Hibernate is configured with `ddl-auto=validate`; Flyway applies the database mi
 
 ### Local development
 
-Prerequisites: JDK 25, MySQL 8, Redis 7, and the required environment variables described above. Create the `tripmate_db` database, start MySQL and Redis, and set `DB_PASSWORD`, `JWT_SECRET`, and `RESEND_API_KEY` in the application environment. MySQL and Redis connection values can be overridden using `DB_URL`, `DB_USERNAME`, `REDIS_HOST`, and `REDIS_PORT`.
+Prerequisites: JDK 21, MySQL 8, Redis 7, and the required environment variables described above. Create the `tripmate_db` database, start MySQL and Redis, and set `DB_PASSWORD`, `JWT_SECRET`, and `RESEND_API_KEY` in the application environment. MySQL and Redis connection values can be overridden using `DB_URL`, `DB_USERNAME`, `REDIS_HOST`, and `REDIS_PORT`.
 
 Build and run with the wrapper for your platform:
 

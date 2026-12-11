@@ -6,7 +6,7 @@ TripMate is a collaborative trip-planning application. The repository contains a
 
 ```text
 .
-├── backend/          # Spring Boot 4 / Java 25 REST API and backend documentation
+├── backend/          # Spring Boot 4 / Java 21 REST API and backend documentation
 ├── frontend/         # React + TypeScript web application
 ├── docker-compose.yml
 ├── .env.example
@@ -17,7 +17,7 @@ The API implementation details, route summary, and backend configuration are doc
 
 ## Prerequisites
 
-- Java 25 for local backend development
+- Java 21 for local backend development
 - Node.js LTS and npm for local frontend development
 - MySQL 8 and Redis 7 for running the backend locally
 - Docker Compose v2 for running the full stack in containers
