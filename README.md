@@ -1,126 +1,67 @@
 # TripMate
 
-A complete trip management system built with Spring Boot that allows users to plan, organize, and share trips with friends and family.
+TripMate is a collaborative trip-planning application. The repository contains a Spring Boot REST API and a React web client, with Docker Compose configuration for running the full stack and its MySQL and Redis services.
 
-## Features
+## Repository layout
 
-- **Trip Management**: Create, edit, and delete trips with detailed itineraries
-- **User Authentication**: Secure JWT-based authentication and authorization
-- **Collaborative Planning**: Share trips and collaborate with other users
-- **RESTful API**: Well-documented API endpoints with Swagger/OpenAPI support
-- **Database Migrations**: Automated schema management with Flyway
-- **Caching**: Redis-based caching for improved performance
-- **Docker Support**: Easy deployment with Docker and Docker Compose
+```text
+.
+├── backend/          # Spring Boot 4 / Java 25 REST API and backend documentation
+├── frontend/         # React + TypeScript web application
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
 
-## Tech Stack
-
-- **Backend**: Java 25, Spring Boot 4.1.1
-- **Database**: MySQL
-- **Cache**: Redis
-- **Security**: Spring Security with JWT (jjwt)
-- **ORM**: Spring Data JPA with Lombok
-- **Database Migrations**: Flyway
-- **API Documentation**: SpringDoc OpenAPI (Swagger UI)
-- **Build Tool**: Maven
-- **Containerization**: Docker & Docker Compose
+The API implementation details, route summary, and backend configuration are documented in [backend/README.md](backend/README.md). Frontend-specific setup and configuration are documented in [frontend/README.md](frontend/README.md).
 
 ## Prerequisites
 
-- Java Development Kit (JDK) 25 or later
-- Maven 3.8+
-- MySQL 8.0+
-- Redis 7.0+
-- Docker & Docker Compose (optional, for containerized deployment)
+- Java 25 for local backend development
+- Node.js LTS and npm for local frontend development
+- MySQL 8 and Redis 7 for running the backend locally
+- Docker Compose v2 for running the full stack in containers
 
-## Getting Started
+## Run the backend locally
 
-### Local Development Setup
+Configure the required backend variables in the shell (`DB_PASSWORD`, `JWT_SECRET`, and `RESEND_API_KEY`), and ensure MySQL and Redis are available. Then, from the repository root:
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd tripmate
-   ```
-
-2. **Configure database**
-   Create a MySQL database and update the configuration in `src/main/resources/application.properties`:
-   ```properties
-   spring.datasource.url=jdbc:mysql://localhost:3306/tripmate
-   spring.datasource.username=your_username
-   spring.datasource.password=your_password
-   ```
-
-3. **Configure Redis**
-   ```properties
-   spring.data.redis.host=localhost
-   spring.data.redis.port=6379
-   ```
-
-4. **Build the project**
-   ```bash
-   ./mvnw clean install
-   ```
-
-5. **Run the application**
-   ```bash
-   ./mvnw spring-boot:run
-   ```
-
-The application will start on `http://localhost:8080`.
-
-### Docker Deployment
-
-1. **Start all services**
-   ```bash
-   docker-compose up -d
-   ```
-
-2. **Access the application**
-   The API will be available at `http://localhost:8080`.
-
-3. **Stop services**
-   ```bash
-   docker-compose down
-   ```
-
-## API Documentation
-
-Once the application is running, access the interactive API documentation at:
-
-- **Swagger UI**: `http://localhost:8080/swagger-ui.html`
-- **OpenAPI JSON**: `http://localhost:8080/v3/api-docs`
-
-## Project Structure
-
-```
-tripmate/
-├── src/
-│   └── main/
-│       ├── java/
-│       │   └── com/
-│       │       └── tripmate/
-│       │           └── tripmate/
-│       └── resources/
-├── target/
-├── Dockerfile
-├── docker-compose.yml
-├── mvnw
-├── mvnw.cmd
-└── pom.xml
+```powershell
+Push-Location backend
+.\mvnw.cmd spring-boot:run
+Pop-Location
 ```
 
-## Contributing
+The API is served at `http://localhost:8080`. For build and test commands, see `backend/README.md`.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+## Run the frontend locally
 
-## License
+In a second terminal:
 
-This project is open source and available under the MIT License.
+```powershell
+Push-Location frontend
+npm install
+npm run dev
+Pop-Location
+```
 
-## Support
+The Vite development server uses port `3000`; set `VITE_API_BASE_URL` in `frontend/.env` to override the API URL. See `frontend/README.md` for frontend commands and environment variables.
 
-For issues, questions, or feature requests, please open an issue on the GitHub repository.
+## Run the full stack with Docker Compose
+
+Copy `.env.example` to `.env` and replace the placeholder values before starting the services. The environment file is ignored by Git; do not commit secrets.
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
+```
+
+The web client is available at `http://localhost:3000`, the API at `http://localhost:8080`, and the OpenAPI specification at `http://localhost:8080/v3/api-docs`. Compose exposes MySQL on host port `3307` and Redis on `6379`.
+
+Stop the stack with:
+
+```powershell
+docker compose down
+```
+
+Use `docker compose down -v` only when you explicitly want to delete the MySQL and Redis data volumes.

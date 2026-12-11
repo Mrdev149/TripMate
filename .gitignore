@@ -40,5 +40,10 @@ build/
 # Generated documents and uploads
 uploads/
 
+# Frontend dependencies, output, and test artifacts
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
 # logs
 *.logs
