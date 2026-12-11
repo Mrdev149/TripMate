@@ -43,6 +43,14 @@ public class UserService {
                 savedUser.getStatus()
         );
     }
+
+    @Transactional(readOnly = true)
+    public UserResponse getCurrentUser(String email){
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found"));
+        return toUserResponse(user);
+    }
+
     @Transactional(readOnly = true)
     public List<UserResponse> getAllUsers(){
         return userRepository.findAll()

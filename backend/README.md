@@ -51,7 +51,7 @@ All routes below are relative to the application base URL. The security filter c
 
 | Area | Routes |
 | --- | --- |
-| Authentication | `POST /auth/register`, `POST /auth/login`, `PATCH /auth/change-password` |
+| Authentication | `POST /auth/register`, `POST /auth/login`, `GET /auth/me`, `PATCH /auth/change-password` |
 | Trips and members | `POST /api/trips`, `GET /api/trips`, `GET /api/trips/{tripId}`, `PATCH /api/trips/{tripId}`, `DELETE /api/trips/{tripId}`, `GET /api/trips/{tripId}/members`, `PATCH /api/trips/{tripId}/members/{userId}/role`, `DELETE /api/trips/{tripId}/members/{userId}` |
 | Itineraries | Under `/api/trips/{tripId}/itineraries`: create/list itineraries; get, update, or delete an itinerary by ID; create/list/update/delete its activities. |
 | Invitations | Under `/api/trips/{tripId}/invitations`: `POST` to invite; `POST /accept?token=...` or `POST /reject?token=...` to respond. |
@@ -60,6 +60,8 @@ All routes below are relative to the application base URL. The security filter c
 | Documents | Under `/api/trips/{tripId}/documents`: `POST` multipart upload (`file` field), `GET` list, `GET /{documentId}/download`, `DELETE /{documentId}`. |
 | Notifications | `GET /api/notifications`; `PATCH /api/notifications/{notificationId}/read` |
 | Admin users | Under `/api/admin/users`: `GET` list, `GET /{id}`, `PATCH /{id}`, `PATCH /{id}/status`, `PATCH /{id}/reset-password`, `DELETE /{id}`. |
+
+There is no expense-list endpoint, settlement-list endpoint, or pending-invitation-list endpoint. The frontend uses the balances endpoint after expense/settlement changes, and invitation responses are handled from the emailed token link; it does not invent a history or pending-invitation route. `GET /auth/me` returns the authenticated account profile and role because the login response and JWT do not include them.
 
 ## Technology and configuration
 
@@ -84,6 +86,7 @@ The important environment variables and their defaults are:
 | `RESEND_API_KEY` | Resend API key for invitation email; required by the current application configuration. |
 | `RESEND_FROM_EMAIL` | Resend sender address; defaults to `onboarding@resend.dev`. |
 | `APP_BASE_URL` | Base URL used to construct invitation links; defaults to `http://localhost:3000`. |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated allowed browser origins; defaults to `http://localhost:3000,http://localhost:5173`. |
 | `REDIS_HOST`, `REDIS_PORT` | Redis connection; default to `localhost` and `6379`. Optional `REDIS_USERNAME`, `REDIS_PASSWORD`, and `REDIS_SSL_ENABLED` configure Redis credentials/TLS. |
 | `DOCUMENT_STORAGE_DIR` | Local document directory; defaults to `uploads/documents`. |
 | `ADMIN_BOOTSTRAP_ENABLED` | Defaults to `false`; set to `true` to create the initial admin using `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, and optional `ADMIN_BOOTSTRAP_FULL_NAME`. |
@@ -120,6 +123,7 @@ JWT_SECRET=replace-with-a-base64-encoded-secret
 RESEND_API_KEY=re_your_resend_api_key
 RESEND_FROM_EMAIL=your-verified-sender@example.com
 APP_BASE_URL=http://localhost:3000
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
 ```
 
 Then start and stop the stack:
@@ -171,11 +175,12 @@ Swagger describes bearer authentication; use the **Authorize** control to provid
 ## Security and implementation notes
 
 - The security filter chain is stateless: requests to protected endpoints need a valid bearer JWT. JWT lifetime is configured as one hour in `application.properties`.
+- CORS allows `GET`, `POST`, `PATCH`, `DELETE`, and preflight `OPTIONS` from `CORS_ALLOWED_ORIGINS`; only `Authorization` and `Content-Type` headers are allowed.
 - The chain currently permits `/auth/**`, which includes `PATCH /auth/change-password`; that controller expects an authenticated principal. Restrict that route and verify its authentication behavior before exposing it.
 - The admin controller has a `@PreAuthorize("hasRole('ADMIN')")` annotation, but method security is not enabled in the current security configuration. Enable and verify method security before relying on that annotation to restrict admin endpoints.
 - Invitation delivery calls Resend when an invitation is created. Configure a valid API key and sender; the email integration is not a local mock.
 - Uploaded documents live on the application filesystem, so deployments with multiple app instances need shared/persistent storage if files must be available across instances.
-- The current automated test suite contains only an application context-load test; add focused tests as features evolve.
+- The tests include an application context-load smoke test and focused current-user profile service tests; the application context test requires configured database services.
 
 ## Tests
 
