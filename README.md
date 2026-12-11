@@ -65,3 +65,17 @@ docker compose down
 ```
 
 Use `docker compose down -v` only when you explicitly want to delete the MySQL and Redis data volumes.
+
+## Configuration and verification
+
+- The frontend reads `VITE_API_BASE_URL` (default `http://localhost:8080`). The backend reads `CORS_ALLOWED_ORIGINS` (default `http://localhost:3000,http://localhost:5173`).
+- Frontend checks: from `frontend/`, run `npm run lint`, `npm run build`, and `npm test`.
+- Backend checks: from the repository root, run `Push-Location backend; .\mvnw.cmd test; Pop-Location` in PowerShell.
+
+## Known backend issues and endpoint gaps
+
+- `PATCH /auth/change-password` matches the broad public `/auth/**` security rule even though its controller expects an authenticated principal. The frontend sends the bearer token, but the backend route must be narrowed to enforce authentication.
+- The admin controller uses `@PreAuthorize("hasRole('ADMIN')")`, but method security is not enabled. The frontend hides/guards the admin screens as a usability measure only; it is not a security boundary.
+- Settlement creation currently maps to `POST /api/trips/{tripId}/settlements/settlements`; the client intentionally wraps this duplicated path in one API function.
+- There are no expense-list, settlement-list, or pending-invitation-list endpoints. The client displays current balances and handles invite email token links without fabricating history lists. `GET /auth/me` and public read-only `GET /api/invitations/lookup?token=...` were added to supply the authenticated role and invitation trip ID needed by the client.
+- The backend derives the payer for new expenses and settlements from the authenticated user; the frontend reflects that contract and does not offer a payer selector.

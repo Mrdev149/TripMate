@@ -1,0 +1,84 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AuthProvider } from './auth/AuthProvider'
+import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from './auth/RouteGuards'
+import { AppLayout } from './components/AppLayout'
+import { SessionExpiryRedirect } from './components/SessionExpiryRedirect'
+import { AuthPage } from './features/auth/AuthPage'
+import { InvitationPage } from './features/invitations/InvitationPage'
+import { TripsPage } from './features/trips/TripsPage'
+import { TripWorkspace } from './features/trips/TripWorkspace'
+import { AccountSettingsPage } from './features/users/AccountSettingsPage'
+import { NotificationsPage } from './features/notifications/NotificationsPage'
+import { AdminUsersPage } from './features/admin/AdminUsersPage'
+import { AdminUserDetailPage } from './features/admin/AdminUserDetailPage'
+import { Toaster } from 'sonner'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 20_000, retry: 1, refetchOnWindowFocus: false },
+    mutations: { retry: 0 },
+  },
+})
+
+export default function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <AuthProvider>
+          <SessionExpiryRedirect />
+          <Routes>
+            <Route
+              path="/login"
+              element={
+                <PublicOnlyRoute>
+                  <AuthPage mode="login" />
+                </PublicOnlyRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <PublicOnlyRoute>
+                  <AuthPage mode="register" />
+                </PublicOnlyRoute>
+              }
+            />
+            <Route path="/invitations/accept" element={<InvitationPage />} />
+            <Route path="/" element={<Navigate to="/trips" replace />} />
+            <Route
+              element={
+                <ProtectedRoute>
+                  <AppLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="/trips" element={<TripsPage />} />
+              <Route path="/trips/:tripId" element={<TripWorkspace />} />
+              <Route path="/settings" element={<AccountSettingsPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
+              <Route
+                path="/admin/users"
+                element={
+                  <AdminRoute>
+                    <AdminUsersPage />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/users/:id"
+                element={
+                  <AdminRoute>
+                    <AdminUserDetailPage />
+                  </AdminRoute>
+                }
+              />
+            </Route>
+            <Route path="*" element={<Navigate to="/trips" replace />} />
+          </Routes>
+          <Toaster position="top-right" richColors closeButton />
+        </AuthProvider>
+      </BrowserRouter>
+    </QueryClientProvider>
+  )
+}
