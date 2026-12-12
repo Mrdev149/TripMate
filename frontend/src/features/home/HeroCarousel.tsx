@@ -361,7 +361,7 @@ export function HeroCarousel({
   const [hasFocus, setHasFocus] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion)
   const touchStartX = useRef<number | null>(null)
-  const isPaused = isHovered || hasFocus || reducedMotion
+  const isPaused = authMode !== 'idle' || isHovered || hasFocus || reducedMotion
   const activeSlide = slides[activeIndex]
 
   useEffect(() => {
@@ -394,10 +394,16 @@ export function HeroCarousel({
   }
 
   const handleTouchStart = (event: TouchEvent<HTMLElement>) => {
+    if (authMode !== 'idle') return
     touchStartX.current = event.touches[0]?.clientX ?? null
   }
 
   const handleTouchEnd = (event: TouchEvent<HTMLElement>) => {
+    if (authMode !== 'idle') {
+      touchStartX.current = null
+      return
+    }
+
     const startX = touchStartX.current
     const endX = event.changedTouches[0]?.clientX
     touchStartX.current = null

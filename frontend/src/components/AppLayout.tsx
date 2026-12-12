@@ -1,5 +1,5 @@
 import { Bell, Compass, LogOut, Settings, Shield, X } from 'lucide-react'
-import { useState } from 'react'
+import { startTransition, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { notificationsApi } from '../api/notifications'
@@ -32,10 +32,12 @@ export function AppLayout() {
     setNotificationsOpen(false)
   }
   const handleLogout = () => {
-    logout()
-    queryClient.clear()
-    closeMenus()
-    navigate('/login', { replace: true })
+    startTransition(() => {
+      navigate('/', { replace: true })
+      logout()
+      queryClient.clear()
+      closeMenus()
+    })
     toast.success('You are signed out.')
   }
   const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -46,7 +48,7 @@ export function AppLayout() {
       <header className="app-theme-header sticky top-0 z-30 border-b backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
-            to="/trips"
+            to="/"
             className="flex shrink-0 items-center gap-2 font-bold text-ink"
             onClick={closeMenus}
           >

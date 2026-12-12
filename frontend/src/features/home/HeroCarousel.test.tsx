@@ -1,8 +1,24 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthContext, type AuthContextValue } from '../../auth/AuthContext'
 import { AppThemeProvider } from '../../theme/AppThemeProvider'
 import { HeroCarousel } from './HeroCarousel'
+
+const authValue: AuthContextValue = {
+  user: null,
+  loading: false,
+  login: async () => {
+    throw new Error('Not used in carousel tests')
+  },
+  register: async () => {
+    throw new Error('Not used in carousel tests')
+  },
+  logout: () => undefined,
+  refreshUser: async () => {
+    throw new Error('Not used in carousel tests')
+  },
+}
 
 function setReducedMotion(reduced: boolean) {
   vi.stubGlobal(
@@ -20,12 +36,20 @@ function setReducedMotion(reduced: boolean) {
   )
 }
 
-function renderCarousel() {
+function renderCarousel(authMode: 'idle' | 'login' | 'signup' = 'idle') {
   return render(
     <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <AppThemeProvider>
-        <HeroCarousel ctaHref="/register" ctaLabel="Get started" />
-      </AppThemeProvider>
+      <AuthContext.Provider value={authValue}>
+        <AppThemeProvider>
+          <HeroCarousel
+            ctaHref="/register"
+            ctaLabel="Get started"
+            authMode={authMode}
+            onAuthModeChange={() => undefined}
+            onCloseAuth={() => undefined}
+          />
+        </AppThemeProvider>
+      </AuthContext.Provider>
     </MemoryRouter>,
   )
 }
@@ -61,6 +85,27 @@ describe('hero carousel', () => {
 
     advance(9000)
     expect(within(carousel).getByRole('group', { name: /1 of 4/i })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['login', 'Sign in to TripMate'],
+    ['signup', 'Create your account'],
+  ] as const)('keeps the %s form visible without changing themes', (authMode, heading) => {
+    renderCarousel(authMode)
+
+    const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
+    const activeSlide = within(carousel).getByRole('group').getAttribute('aria-label')
+    const initialAccent = carousel.style.getPropertyValue('--hero-accent')
+    const firstInput = screen.getByLabelText(authMode === 'login' ? 'Email address' : 'Full name')
+    fireEvent.blur(firstInput, { relatedTarget: document.body })
+
+    advance(9000)
+    fireEvent.touchStart(carousel, { touches: [{ clientX: 240 }] })
+    fireEvent.touchEnd(carousel, { changedTouches: [{ clientX: 120 }] })
+
+    expect(within(carousel).getByRole('group').getAttribute('aria-label')).toBe(activeSlide)
+    expect(within(carousel).getByRole('heading', { name: heading })).toBeInTheDocument()
+    expect(carousel.style.getPropertyValue('--hero-accent')).toBe(initialAccent)
   })
 
   it('pauses autoplay while hovered or while a carousel control has focus', () => {

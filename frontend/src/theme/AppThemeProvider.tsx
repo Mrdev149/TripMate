@@ -31,7 +31,7 @@ export function AppThemeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (pathname === '/' || reducedMotion) return
+    if (pathname === '/' || pathname === '/login' || pathname === '/register' || reducedMotion) return
 
     const intervalId = window.setInterval(() => {
       setActiveThemeIndex((index) => (index + 1) % heroThemeNames.length)

@@ -55,6 +55,17 @@ describe('application routes', () => {
     expect(window.location.pathname).toBe('/')
   })
 
+  it('returns to the homepage when signing out', async () => {
+    setToken('saved-session-token')
+    renderAtPath('/trips')
+
+    const signOutButtons = await screen.findAllByRole('button', { name: 'Sign out' })
+    fireEvent.click(signOutButtons[0])
+
+    expect(window.location.pathname).toBe('/')
+    expect(await screen.findByRole('heading', { name: /plan the trip/i })).toBeInTheDocument()
+  })
+
   it('redirects logged-out visitors from protected trips to login', async () => {
     renderAtPath('/trips')
 

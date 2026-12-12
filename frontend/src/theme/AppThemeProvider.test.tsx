@@ -76,6 +76,14 @@ describe('application theme provider', () => {
     expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'city')
   })
 
+  it.each(['/login', '/register'])('keeps the active theme stable on %s', (path) => {
+    renderAtPath(path)
+
+    advance(3000)
+
+    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'city')
+  })
+
   it('keeps the active theme stable when reduced motion is requested', () => {
     setReducedMotion(true)
     renderAtPath('/settings')
