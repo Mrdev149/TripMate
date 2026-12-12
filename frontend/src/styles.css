@@ -37,6 +37,10 @@ body {
   min-width: 320px;
   min-height: 100vh;
 }
+.brand-logo {
+  font-family: 'Playwrite US Modern', cursive;
+  font-weight: 400;
+}
 button,
 input,
 select,
@@ -71,6 +75,17 @@ textarea:focus-visible {
   animation: hero-carousel-fade 600ms ease-out both;
 }
 
+.hero-carousel-heading {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+
 @property --hero-bg-start {
   syntax: '<color>';
   inherits: true;
@@ -103,11 +118,11 @@ textarea:focus-visible {
 
 .home-page-theme {
   transition:
-    --hero-bg-start 700ms ease-in-out,
-    --hero-bg-middle 700ms ease-in-out,
-    --hero-bg-end 700ms ease-in-out,
-    --hero-cta-start 700ms ease-in-out,
-    --hero-cta-end 700ms ease-in-out;
+    --hero-bg-start 2000ms ease-in-out,
+    --hero-bg-middle 2000ms ease-in-out,
+    --hero-bg-end 2000ms ease-in-out,
+    --hero-cta-start 2000ms ease-in-out,
+    --hero-cta-end 2000ms ease-in-out;
 }
 
 .app-theme-root {
@@ -116,13 +131,13 @@ textarea:focus-visible {
   min-height: 100vh;
   background: linear-gradient(135deg, var(--app-page-start), var(--app-page-end));
   transition:
-    --app-page-start 700ms ease-in-out,
-    --app-page-end 700ms ease-in-out,
-    --hero-bg-start 700ms ease-in-out,
-    --hero-bg-middle 700ms ease-in-out,
-    --hero-bg-end 700ms ease-in-out,
-    --hero-cta-start 700ms ease-in-out,
-    --hero-cta-end 700ms ease-in-out;
+    --app-page-start 2000ms ease-in-out,
+    --app-page-end 2000ms ease-in-out,
+    --hero-bg-start 2000ms ease-in-out,
+    --hero-bg-middle 2000ms ease-in-out,
+    --hero-bg-end 2000ms ease-in-out,
+    --hero-cta-start 2000ms ease-in-out,
+    --hero-cta-end 2000ms ease-in-out;
 }
 
 .app-theme-content {
@@ -144,7 +159,7 @@ textarea:focus-visible {
 }
 
 .app-theme-artwork-scene {
-  animation: app-theme-artwork-enter 700ms ease both;
+  animation: app-theme-artwork-enter 2000ms ease both;
   transform-origin: center;
 }
 
@@ -163,25 +178,30 @@ textarea:focus-visible {
   background-color: rgb(var(--app-surface-rgb, 255 255 255) / 0.94);
   border-color: var(--app-border-color, #e2e8f0);
   transition:
-    background-color 700ms ease,
-    border-color 700ms ease;
+    background-color 2000ms ease,
+    border-color 2000ms ease;
+}
+
+.home-theme-navigation {
+  background-color: transparent;
+  border-color: transparent;
 }
 
 .app-theme-surface {
   background-color: rgb(var(--app-surface-rgb, 255 255 255));
   border-color: var(--app-border-color, #e2e8f0);
   transition:
-    background-color 700ms ease,
-    border-color 700ms ease;
+    background-color 2000ms ease,
+    border-color 2000ms ease;
 }
 
 .app-theme-root .app-theme-card {
   border-color: var(--app-border-color, #f1f5f9);
   box-shadow: 0 10px 30px rgb(21 34 53 / 0.07);
   transition:
-    background-color 700ms ease,
-    border-color 700ms ease,
-    box-shadow 700ms ease;
+    background-color 2000ms ease,
+    border-color 2000ms ease,
+    box-shadow 2000ms ease;
 }
 
 .app-theme-root .app-theme-card:not(.bg-gradient-to-br) {
@@ -190,9 +210,9 @@ textarea:focus-visible {
 
 .home-theme-transition {
   transition:
-    color 700ms ease,
-    background-color 700ms ease,
-    border-color 700ms ease;
+    color 2000ms ease,
+    background-color 2000ms ease,
+    border-color 2000ms ease;
 }
 
 .home-theme-button:hover {
@@ -209,7 +229,7 @@ textarea:focus-visible {
     var(--hero-cta-start) 0%,
     var(--hero-cta-end) 100%
   );
-  transition: color 700ms ease;
+  transition: color 2000ms ease;
 }
 
 .hero-carousel-theme {
@@ -220,9 +240,156 @@ textarea:focus-visible {
     var(--hero-bg-end) 100%
   );
   transition:
-    --hero-bg-start 700ms ease-in-out,
-    --hero-bg-middle 700ms ease-in-out,
-    --hero-bg-end 700ms ease-in-out;
+    --hero-bg-start 2000ms ease-in-out,
+    --hero-bg-middle 2000ms ease-in-out,
+    --hero-bg-end 2000ms ease-in-out;
+}
+
+.home-auth-action {
+  transition:
+    opacity 550ms ease-in-out,
+    transform 550ms ease-in-out;
+}
+
+.home-auth-action.is-hiding {
+  opacity: 0;
+  transform: translateX(0.5rem);
+  pointer-events: none;
+}
+
+.home-auth-action.is-removed {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+}
+
+.hero-copy-stage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-items: center;
+}
+
+.hero-carousel-copy-content,
+.hero-auth-panel {
+  grid-area: 1 / 1;
+  transition:
+    opacity 550ms ease-in-out,
+    transform 550ms ease-in-out;
+}
+
+.hero-carousel-copy-content.is-hidden {
+  opacity: 0;
+  transform: translateX(-1.5rem);
+  pointer-events: none;
+}
+
+.hero-auth-panel {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  transform: translate(1.5rem, -50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 550ms ease-in-out,
+    transform 550ms ease-in-out,
+    visibility 0s linear 550ms;
+}
+
+.hero-auth-panel.is-open {
+  transform: translate(0, -50%);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 550ms ease-in-out,
+    transform 550ms ease-in-out,
+    visibility 0s;
+}
+
+.hero-carousel-auth-open .hero-copy-stage {
+  min-height: 34rem;
+}
+
+.hero-auth-panel .auth-glass-card.app-theme-card {
+  border: 0;
+  background-color: transparent;
+  color: var(--hero-accent);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.auth-glass-card label {
+  color: var(--hero-accent);
+}
+
+.auth-glass-card .auth-glass-input {
+  border-color: rgb(255 255 255 / 0.24);
+  background-color: rgb(255 255 255 / 0.08);
+  color: var(--hero-accent);
+}
+
+.auth-glass-card .auth-glass-input::placeholder {
+  color: var(--hero-accent);
+  opacity: 0.65;
+}
+
+.auth-glass-card .auth-glass-input:focus {
+  border-color: #ffd166;
+  box-shadow: 0 0 0 4px rgb(255 209 102 / 0.2);
+}
+
+.auth-glass-accent {
+  color: var(--hero-accent);
+}
+
+.auth-glass-muted {
+  color: var(--hero-accent);
+}
+
+.auth-glass-heading {
+  color: var(--hero-accent);
+}
+
+.auth-glass-submit {
+  background-color: var(--hero-accent);
+  color: var(--hero-button-text);
+}
+
+.auth-glass-submit:hover {
+  background-color: var(--hero-accent);
+  filter: brightness(0.94);
+}
+
+.auth-glass-close {
+  color: var(--hero-accent);
+}
+
+.auth-glass-close:hover {
+  background-color: rgb(255 255 255 / 0.12);
+  color: var(--hero-accent);
+}
+
+.auth-form-content-embedded {
+  animation: auth-form-switch 250ms ease-in-out both;
+}
+
+@keyframes auth-form-switch {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .hero-carousel-cta:hover,
@@ -242,7 +409,7 @@ textarea:focus-visible {
   transition:
     width 250ms ease,
     opacity 500ms ease,
-    background-color 500ms ease;
+    background-color 2000ms ease;
 }
 
 .hero-scene-cloud {
@@ -316,6 +483,18 @@ textarea:focus-visible {
     transition: none;
   }
 
+  .home-auth-action,
+  .hero-carousel-copy-content,
+  .hero-auth-panel,
+  .hero-carousel-illustration {
+    transform: none;
+    transition: opacity 150ms ease;
+  }
+
+  .auth-form-content-embedded {
+    animation: none;
+  }
+
   .hero-scene-cloud,
   .hero-scene-palm,
   .hero-scene-star,
@@ -331,5 +510,28 @@ textarea:focus-visible {
     width: 96vw;
     max-height: 52vh;
     opacity: 0.14;
+  }
+
+  .hero-carousel-auth-open .hero-copy-stage {
+    min-height: 0;
+  }
+
+  .hero-carousel-auth-open .hero-carousel-copy-content {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero-carousel-auth-open .hero-auth-panel {
+    position: relative;
+    top: auto;
+    transform: translateX(1.5rem);
+  }
+
+  .hero-carousel-auth-open .hero-auth-panel.is-open {
+    transform: translateX(0);
+  }
+
+  .hero-carousel-auth-open .hero-carousel-illustration {
+    display: none;
   }
 }

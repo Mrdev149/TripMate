@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
@@ -41,19 +41,66 @@ describe('home page', () => {
     renderHome()
 
     expect(screen.getByRole('heading', { name: /plan the trip/i })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: 'Log in' }).every((link) => link.getAttribute('href') === '/login')).toBe(true)
-    expect(screen.getAllByRole('link', { name: 'Sign up' }).every((link) => link.getAttribute('href') === '/register')).toBe(true)
-    expect(screen.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/register')
-    expect(screen.getByRole('link', { name: 'Sign up for TripMate' })).toHaveAttribute(
-      'href',
-      '/register',
-    )
+    expect(screen.getAllByRole('button', { name: 'Log in' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Sign up' })).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Get started' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sign up for TripMate' })).toBeInTheDocument()
     expect(screen.getByRole('main')).toBeInTheDocument()
     expect(screen.getByRole('contentinfo')).toHaveTextContent(String(new Date().getFullYear()))
-    expect(screen.getByRole('img')).toHaveAccessibleName(/tropical beach at sunrise/i)
+    expect(screen.getByRole('region', { name: 'Trip inspiration' })).toHaveClass('min-h-screen')
+    expect(
+      screen.getByRole('region', { name: 'Everything for the trip, all together' }),
+    ).toHaveClass('pt-20', 'sm:pt-24')
+    expect(screen.getByRole('img')).toHaveAccessibleName(/tropical night skyline/i)
     expect(screen.getByRole('heading', { name: 'Shape each day' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Keep costs clear' })).toBeInTheDocument()
     expect(screen.getByText(/the best part of the journey is having everyone on the same page/i)).toBeInTheDocument()
+  })
+
+  it('opens the sign-in form in the hero and returns focus to the trigger when closed', async () => {
+    const user = userEvent.setup()
+    renderHome()
+
+    const loginButton = screen.getAllByRole('button', { name: 'Log in' })[0]
+    await user.click(loginButton)
+
+    expect(await screen.findByRole('heading', { name: 'Sign in to TripMate' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Email address')).toHaveFocus()
+    expect(screen.queryByRole('button', { name: 'Previous slide' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Next slide' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Go to slide/ })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Close authentication form' }))
+
+    expect(loginButton).toHaveFocus()
+    expect(screen.queryByRole('heading', { name: 'Sign in to TripMate' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous slide' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next slide' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /Go to slide/ })).toHaveLength(4)
+  })
+
+  it('opens sign-up from the navbar and switches to sign-in without leaving the hero', async () => {
+    const user = userEvent.setup()
+    renderHome()
+
+    await user.click(screen.getAllByRole('button', { name: 'Sign up' })[0])
+
+    expect(await screen.findByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Full name')).toHaveFocus()
+    await user.click(screen.getByRole('link', { name: 'Log in' }))
+
+    expect(await screen.findByRole('heading', { name: 'Sign in to TripMate' })).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/')
+    expect(screen.getByLabelText('Email address')).toHaveFocus()
+  })
+
+  it('opens sign-up from the hero call to action', async () => {
+    const user = userEvent.setup()
+    renderHome()
+
+    await user.click(screen.getByRole('button', { name: 'Get started' }))
+
+    expect(await screen.findByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
   })
 
   it('offers dashboard links instead of sign-in actions to logged-in visitors', () => {
@@ -65,24 +112,31 @@ describe('home page', () => {
       'href',
       '/trips',
     )
-    expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Sign up' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Log in' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sign up' })).not.toBeInTheDocument()
   })
 
   it('themes the brand, navbar action, and closing call to action while keeping the footer unchanged', () => {
     renderHome()
 
     const page = document.querySelector<HTMLElement>('[data-app-theme]')
+    const navigation = screen.getByRole('banner')
     const logo = screen.getByRole('link', { name: 'TripMate' })
-    const signup = screen.getAllByRole('link', { name: 'Sign up' })[0]
+    const signup = screen.getAllByRole('button', { name: 'Sign up' })[0]
+    const loginButtons = screen.getAllByRole('button', { name: 'Log in' })
     const closing = screen.getByRole('heading', { name: 'Your next great trip starts here.' }).parentElement
-    const closingAction = screen.getByRole('link', { name: 'Sign up for TripMate' })
+    const closingAction = screen.getByRole('button', { name: 'Sign up for TripMate' })
     const footer = screen.getByRole('contentinfo')
 
-    expect(page).toHaveAttribute('data-app-theme', 'beach')
-    expect(page?.style.getPropertyValue('--hero-accent')).toBe('#075e61')
-    expect(page?.style.getPropertyValue('--hero-cta-start')).toBe('#b7f1de')
+    expect(page).toHaveAttribute('data-app-theme', 'city')
+    expect(page?.style.getPropertyValue('--hero-accent')).toBe('#ffd166')
+    expect(page?.style.getPropertyValue('--hero-nav-foreground')).toBe('#ffd166')
+    expect(page?.style.getPropertyValue('--hero-cta-start')).toBe('#211f4c')
+    expect(navigation).toHaveClass('home-theme-navigation', 'sticky', '-mb-16', 'border-b-0')
+    expect(navigation).not.toHaveClass('app-theme-header')
     expect(logo).toHaveStyle({ color: 'var(--hero-nav-foreground)' })
+    expect(loginButtons.length).toBeGreaterThan(0)
+    expect(loginButtons.every((button) => button.style.color === 'var(--hero-accent)')).toBe(true)
     expect(signup).toHaveStyle({
       backgroundColor: 'var(--hero-accent)',
       color: 'var(--hero-button-text)',
@@ -95,25 +149,25 @@ describe('home page', () => {
     })
     expect(footer).toHaveClass('bg-white', 'text-slate-500')
     expect(footer).not.toHaveClass('home-theme-footer')
-    expect(signup).toHaveAttribute('href', '/register')
-    expect(closingAction).toHaveAttribute('href', '/register')
+    expect(signup).toHaveStyle({ backgroundColor: 'var(--hero-accent)' })
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next slide' }))
+    fireEvent.click(screen.getByRole('button', { name: /Go to slide 2:/ }))
 
-    expect(page).toHaveAttribute('data-app-theme', 'mountains')
-    expect(page?.style.getPropertyValue('--hero-accent')).toBe('#14594f')
-    expect(page?.style.getPropertyValue('--hero-cta-start')).toBe('#d4f1de')
+    expect(page).toHaveAttribute('data-app-theme', 'beach')
+    expect(page?.style.getPropertyValue('--hero-accent')).toBe('#075e61')
+    expect(page?.style.getPropertyValue('--hero-nav-foreground')).toBe('#17373d')
+    expect(page?.style.getPropertyValue('--hero-cta-start')).toBe('#b7f1de')
     expect(closing).toHaveStyle({ color: 'var(--hero-cta-foreground)' })
     expect(footer).toHaveClass('bg-white', 'text-slate-500')
-    expect(signup).toHaveAttribute('href', '/register')
+    expect(signup).toHaveStyle({ backgroundColor: 'var(--hero-accent)' })
   })
 
   it('waits for session validation before showing auth actions', () => {
     renderHome({ loading: true })
 
-    expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Sign up' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Get started' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Log in' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sign up' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Get started' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Open menu' })).not.toBeInTheDocument()
   })
 
@@ -134,5 +188,23 @@ describe('home page', () => {
 
     expect(screen.getByRole('button', { name: 'Open menu' })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByRole('navigation', { name: 'Mobile navigation' })).toHaveClass('hidden')
+  })
+
+  it('restores focus to a mobile auth trigger when the form closes', async () => {
+    const user = userEvent.setup()
+    renderHome()
+
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+
+    const mobileNavigation = screen.getByRole('navigation', { name: 'Mobile navigation' })
+    const loginButton = within(mobileNavigation).getByRole('button', { name: 'Log in' })
+    await user.click(loginButton)
+
+    expect(await screen.findByRole('heading', { name: 'Sign in to TripMate' })).toBeInTheDocument()
+    await waitFor(() => expect(mobileNavigation).toHaveClass('hidden'))
+    await user.click(screen.getByRole('button', { name: 'Close authentication form' }))
+
+    await waitFor(() => expect(mobileNavigation).toHaveClass('flex'))
+    expect(loginButton).toHaveFocus()
   })
 })

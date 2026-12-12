@@ -87,60 +87,160 @@ describe('hero carousel', () => {
     renderCarousel()
 
     advance(2000)
-    fireEvent.click(screen.getByRole('button', { name: /Go to slide 3: Explore every street/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Go to slide 3: Chase the view/ }))
     expect(screen.getByRole('group', { name: /3 of 4/i })).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: /Go to slide 3: Explore every street/ }),
+      screen.getByRole('button', { name: /Go to slide 3: Chase the view/ }),
     ).toHaveAttribute('aria-pressed', 'true')
 
     advance(2000)
-    fireEvent.click(screen.getByRole('button', { name: /Go to slide 3: Explore every street/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Go to slide 3: Chase the view/ }))
     advance(2999)
     expect(screen.getByRole('group', { name: /3 of 4/i })).toBeInTheDocument()
     advance(1)
     expect(screen.getByRole('group', { name: /4 of 4/i })).toBeInTheDocument()
   })
 
-  it('supports arrow buttons and touch swipes', () => {
+  it('supports arrow buttons, dot navigation, and touch swipes', () => {
     renderCarousel()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next slide' }))
+    const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
+    fireEvent.click(within(carousel).getByRole('button', { name: 'Next slide' }))
     expect(screen.getByRole('group', { name: /2 of 4/i })).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Previous slide' }))
+    fireEvent.click(within(carousel).getByRole('button', { name: 'Previous slide' }))
     expect(screen.getByRole('group', { name: /1 of 4/i })).toBeInTheDocument()
 
-    const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
+    fireEvent.click(screen.getByRole('button', { name: /Go to slide 2:/ }))
+    expect(screen.getByRole('group', { name: /2 of 4/i })).toBeInTheDocument()
+
     fireEvent.touchStart(carousel, { touches: [{ clientX: 240 }] })
     fireEvent.touchEnd(carousel, { changedTouches: [{ clientX: 160 }] })
-    expect(screen.getByRole('group', { name: /2 of 4/i })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: /3 of 4/i })).toBeInTheDocument()
   })
 
   it('updates the tropical theme and illustration for each selected slide', () => {
     renderCarousel()
 
     const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
+    expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#171b50')
+    expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#ffd166')
+    expect(
+      within(carousel).getByRole('img', {
+        name: /tropical night skyline/i,
+      }),
+    ).toBeInTheDocument()
+    expect(
+      within(carousel).getByRole('heading', { name: 'Plan the trip. Keep the good parts.' }),
+    ).toBeInTheDocument()
+    expect(within(carousel).getByText(/plan together, split expenses fairly/i)).toBeInTheDocument()
+
+    fireEvent.click(within(carousel).getByRole('button', { name: /Go to slide 2:/ }))
     expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#fff09a')
     expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#075e61')
+    expect(
+      within(carousel).getByRole('heading', { name: 'Explore every street. Find your own rhythm.' }),
+    ).toBeInTheDocument()
+    expect(within(carousel).getByText(/keep your shared itinerary close/i)).toBeInTheDocument()
     expect(
       within(carousel).getByRole('img', {
         name: /tropical beach at sunrise with turquoise waves/i,
       }),
     ).toBeInTheDocument()
 
-    fireEvent.click(within(carousel).getByRole('button', { name: 'Next slide' }))
+    fireEvent.click(within(carousel).getByRole('button', { name: /Go to slide 3:/ }))
     expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#ade5fa')
     expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#14594f')
-
-    fireEvent.click(within(carousel).getByRole('button', { name: 'Next slide' }))
-    expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#171b50')
-    expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#ffd166')
     expect(
-      within(carousel).getByRole('img', { name: /tropical night skyline/i }),
+      within(carousel).getByRole('img', { name: /layered teal mountains/i }),
     ).toBeInTheDocument()
 
-    fireEvent.click(within(carousel).getByRole('button', { name: 'Next slide' }))
+    fireEvent.click(within(carousel).getByRole('button', { name: /Go to slide 4:/ }))
     expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#d5ef6d')
     expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#155d42')
+  })
+
+  it('uses the Inter fallback font for each hero quote without changing its size', () => {
+    renderCarousel()
+
+    const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
+    const headlines = [
+      'Plan the trip. Keep the good parts.',
+      'Explore every street. Find your own rhythm.',
+      'Chase the view. Find your next favorite.',
+      'Take the long way. Make it worth the miles.',
+    ]
+
+    headlines.forEach((headline, index) => {
+      const heading = within(carousel).getByRole('heading', { name: headline })
+
+      expect(heading).toHaveClass(
+        'hero-carousel-heading',
+        'text-4xl',
+        'sm:text-5xl',
+        'lg:text-6xl',
+      )
+
+      if (index < headlines.length - 1) {
+        fireEvent.click(within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }))
+      }
+    })
+  })
+
+  it('shifts the copy column left on desktop for every theme without affecting mobile layout', () => {
+    renderCarousel()
+
+    const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
+
+    for (let index = 0; index < 4; index += 1) {
+      const slide = within(carousel).getByRole('group', { name: new RegExp(`${index + 1} of 4`) })
+      const copy = slide.querySelector('.hero-carousel-copy')
+
+      expect(copy).toHaveClass('lg:-ml-8', 'xl:-ml-8', '2xl:-ml-24')
+
+      if (index < 3) {
+        fireEvent.click(within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }))
+      }
+    }
+  })
+
+  it('hides the visible theme labels and keeps the copy shifted left on desktop', () => {
+    renderCarousel()
+
+    const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
+    const copy = within(carousel)
+      .getByRole('group', { name: /1 of 4/ })
+      .querySelector('.hero-carousel-copy')
+    const themeNames = ['City breaks', 'Beach days', 'Mountain escapes', 'Open-road trips']
+
+    expect(copy).toHaveClass('lg:-ml-8', 'xl:-ml-8', '2xl:-ml-24')
+
+    themeNames.forEach((themeName, index) => {
+      expect(within(carousel).queryByText(themeName)).not.toBeInTheDocument()
+
+      if (index < themeNames.length - 1) {
+        fireEvent.click(within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }))
+      }
+    })
+  })
+
+  it('blends each illustration into its theme without a framed or opaque box', () => {
+    renderCarousel()
+
+    const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
+
+    for (let index = 0; index < 4; index += 1) {
+      const illustration = within(carousel).getByRole('img')
+      const illustrationWrapper = illustration.parentElement
+
+      expect(illustration).not.toHaveClass('rounded-[1.8rem]')
+      expect(illustration?.querySelector('rect[width="640"][height="500"]')).not.toBeInTheDocument()
+      expect(illustrationWrapper?.className).not.toMatch(/border|shadow|rounded|p-1/)
+      expect(illustrationWrapper).not.toHaveAttribute('style')
+
+      if (index < 3) {
+        fireEvent.click(within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }))
+      }
+    }
   })
 
   it('does not autoplay or animate when reduced motion is requested', () => {

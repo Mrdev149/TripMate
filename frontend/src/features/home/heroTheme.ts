@@ -3,10 +3,10 @@ import type { CSSProperties } from 'react'
 export type HeroThemeStyle = CSSProperties &
   Record<`--hero-${string}` | `--app-${string}`, string>
 
-export const heroThemeNames = ['beach', 'mountains', 'city', 'countryside'] as const
+export const heroThemeNames = ['city', 'beach', 'mountains', 'countryside'] as const
 export type HeroThemeName = (typeof heroThemeNames)[number]
 
-export const heroThemeStyles: readonly HeroThemeStyle[] = [
+const themeStylesInOriginalOrder: readonly HeroThemeStyle[] = [
   {
     '--hero-bg-start': '#fff09a',
     '--hero-bg-middle': '#ffd2a7',
@@ -27,8 +27,6 @@ export const heroThemeStyles: readonly HeroThemeStyle[] = [
     '--hero-badge-background': '#d8f7e9',
     '--hero-badge-foreground': '#075e61',
     '--hero-arrow-background': '#fff9db',
-    '--hero-card-background': '#a9e9e1',
-    '--hero-glow': 'rgba(20, 156, 145, 0.42)',
     '--app-page-start': '#fffaf0',
     '--app-page-end': '#eaf8f3',
     '--app-surface-rgb': '255 255 255',
@@ -57,8 +55,6 @@ export const heroThemeStyles: readonly HeroThemeStyle[] = [
     '--hero-badge-background': '#e1f7ec',
     '--hero-badge-foreground': '#14594f',
     '--hero-arrow-background': '#f6fff8',
-    '--hero-card-background': '#c5edf0',
-    '--hero-glow': 'rgba(57, 153, 142, 0.4)',
     '--app-page-start': '#f4fbfc',
     '--app-page-end': '#edf8ef',
     '--app-surface-rgb': '253 255 254',
@@ -77,7 +73,7 @@ export const heroThemeStyles: readonly HeroThemeStyle[] = [
     '--hero-cta-supporting': '#f1e5ff',
     '--hero-cta-button-background': '#ffd166',
     '--hero-cta-button-foreground': '#25204b',
-    '--hero-nav-foreground': '#25204b',
+    '--hero-nav-foreground': '#ffd166',
     '--hero-nav-accent': '#4a2d70',
     '--hero-accent': '#ffd166',
     '--hero-accent-secondary': '#ff76a9',
@@ -87,8 +83,6 @@ export const heroThemeStyles: readonly HeroThemeStyle[] = [
     '--hero-badge-background': 'rgba(255, 255, 255, 0.16)',
     '--hero-badge-foreground': '#fff4d0',
     '--hero-arrow-background': '#fff0c1',
-    '--hero-card-background': '#272458',
-    '--hero-glow': 'rgba(230, 110, 111, 0.55)',
     '--app-page-start': '#fff5e9',
     '--app-page-end': '#f1ecff',
     '--app-surface-rgb': '255 252 247',
@@ -117,8 +111,6 @@ export const heroThemeStyles: readonly HeroThemeStyle[] = [
     '--hero-badge-background': '#ecf9c6',
     '--hero-badge-foreground': '#155d42',
     '--hero-arrow-background': '#f4ffd8',
-    '--hero-card-background': '#a7e6c1',
-    '--hero-glow': 'rgba(52, 164, 119, 0.42)',
     '--app-page-start': '#f8fbe9',
     '--app-page-end': '#eaf8f3',
     '--app-surface-rgb': '255 255 250',
@@ -128,5 +120,12 @@ export const heroThemeStyles: readonly HeroThemeStyle[] = [
     '--app-brand-soft-rgb': '236 249 198',
   },
 ]
+
+export const heroThemeStyles = [
+  themeStylesInOriginalOrder[2],
+  themeStylesInOriginalOrder[0],
+  themeStylesInOriginalOrder[1],
+  themeStylesInOriginalOrder[3],
+] as const
 
 export const defaultHeroThemeStyle = heroThemeStyles[0]

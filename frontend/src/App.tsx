@@ -4,7 +4,6 @@ import { AuthProvider } from './auth/AuthProvider'
 import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from './auth/RouteGuards'
 import { AppLayout } from './components/AppLayout'
 import { SessionExpiryRedirect } from './components/SessionExpiryRedirect'
-import { AuthPage } from './features/auth/AuthPage'
 import { HomePage } from './features/home/HomePage'
 import { InvitationPage } from './features/invitations/InvitationPage'
 import { TripsPage } from './features/trips/TripsPage'
@@ -35,7 +34,7 @@ export default function App() {
                 path="/login"
                 element={
                   <PublicOnlyRoute>
-                    <AuthPage mode="login" />
+                    <HomePage initialAuthMode="login" />
                   </PublicOnlyRoute>
                 }
               />
@@ -43,7 +42,7 @@ export default function App() {
                 path="/register"
                 element={
                   <PublicOnlyRoute>
-                    <AuthPage mode="register" />
+                    <HomePage initialAuthMode="signup" />
                   </PublicOnlyRoute>
                 }
               />

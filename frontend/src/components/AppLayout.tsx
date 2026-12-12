@@ -53,7 +53,7 @@ export function AppLayout() {
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white">
               <Compass size={18} />
             </span>
-            TripMate
+            <span className="brand-logo">TripMate</span>
           </Link>
           <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
             <NavLink to="/trips" className={navClass}>

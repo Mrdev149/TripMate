@@ -1,8 +1,8 @@
 import { heroThemeNames } from '../features/home/heroTheme'
 
-function Scene({ themeIndex }: { themeIndex: number }) {
-  switch (themeIndex) {
-    case 1:
+function Scene({ themeName }: { themeName: (typeof heroThemeNames)[number] }) {
+  switch (themeName) {
+    case 'mountains':
       return (
         <>
           <circle cx="450" cy="112" r="48" fill="#ffd166" opacity=".8" />
@@ -13,7 +13,7 @@ function Scene({ themeIndex }: { themeIndex: number }) {
           <path d="M540 420v-88m0 34-28-34m28 22 31-37m-31 60-29-14m29 7 28-20" fill="none" stroke="#176b55" strokeLinecap="round" strokeWidth="12" />
         </>
       )
-    case 2:
+    case 'city':
       return (
         <>
           <circle cx="450" cy="116" r="46" fill="#ffe58a" opacity=".9" />
@@ -26,7 +26,7 @@ function Scene({ themeIndex }: { themeIndex: number }) {
           <path d="M0 402q145-18 280 10t360-9v77H0z" fill="#77bd8d" />
         </>
       )
-    case 3:
+    case 'countryside':
       return (
         <>
           <circle cx="455" cy="112" r="44" fill="#ffdf7b" opacity=".9" />
@@ -70,7 +70,7 @@ export function AppThemeArtwork({ themeIndex }: { themeIndex: number }) {
       xmlns="http://www.w3.org/2000/svg"
     >
       <g key={themeName} className="app-theme-artwork-scene">
-        <Scene themeIndex={safeIndex} />
+        <Scene themeName={themeName} />
       </g>
     </svg>
   )

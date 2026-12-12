@@ -38,8 +38,8 @@ describe('application routes', () => {
     renderAtPath('/')
 
     expect(screen.getByRole('heading', { name: /plan the trip/i })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: 'Log in' })).toHaveLength(2)
-    expect(screen.getAllByRole('link', { name: 'Sign up' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Log in' })).toHaveLength(2)
+    expect(screen.getAllByRole('button', { name: 'Sign up' })).toHaveLength(2)
     expect(window.location.pathname).toBe('/')
   })
 
@@ -51,7 +51,7 @@ describe('application routes', () => {
 
     expect(dashboardLinks).toHaveLength(2)
     expect(dashboardLinks.every((link) => link.getAttribute('href') === '/trips')).toBe(true)
-    expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Log in' })).not.toBeInTheDocument()
     expect(window.location.pathname).toBe('/')
   })
 
@@ -59,19 +59,36 @@ describe('application routes', () => {
     renderAtPath('/trips')
 
     expect(await screen.findByRole('heading', { name: 'Sign in to TripMate' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/login')
+  })
+
+  it('opens the embedded sign-in form when visiting the login route', () => {
+    renderAtPath('/login')
+
+    expect(screen.getByRole('heading', { name: 'Sign in to TripMate' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close authentication form' })).toBeInTheDocument()
+  })
+
+  it('opens the embedded sign-up form when visiting the registration route', () => {
+    renderAtPath('/register')
+
+    expect(screen.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Full name')).toBeInTheDocument()
   })
 
   it('carries the selected homepage theme into the login page', async () => {
     renderAtPath('/')
 
-    fireEvent.click(screen.getByRole('button', { name: 'Next slide' }))
-    fireEvent.click(screen.getAllByRole('link', { name: 'Log in' })[0])
+    fireEvent.click(screen.getByRole('button', { name: /Go to slide 2:/ }))
+    fireEvent.click(screen.getAllByRole('button', { name: 'Log in' })[0])
 
     expect(await screen.findByRole('heading', { name: 'Sign in to TripMate' })).toBeInTheDocument()
-    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'mountains')
+    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'beach')
     expect(document.querySelector('[data-app-theme]')?.getAttribute('style')).toContain(
-      '--app-brand-rgb: 20 89 79',
+      '--app-brand-rgb: 7 94 97',
     )
   })
 })

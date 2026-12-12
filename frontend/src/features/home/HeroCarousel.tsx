@@ -1,6 +1,7 @@
-import { ArrowLeft, ArrowRight, MapPinned } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type FocusEvent,
@@ -8,6 +9,7 @@ import {
   type TouchEvent,
 } from 'react'
 import { Link } from 'react-router-dom'
+import { AuthForm, type AuthMode } from '../auth/AuthPage'
 import { useAppTheme } from '../../theme/useAppTheme'
 import { heroThemeStyles, type HeroThemeStyle } from './heroTheme'
 
@@ -17,7 +19,6 @@ interface HeroSlideData {
   title: string
   accentTitle: string
   subtitle: string
-  theme: string
   altText: string
   themeStyle: HeroThemeStyle
   illustration: HeroIllustration
@@ -29,34 +30,30 @@ const slides: readonly HeroSlideData[] = [
     accentTitle: 'Keep the good parts.',
     subtitle:
       'Plan together, split expenses fairly, and keep every detail in one place—from the first idea to the journey home.',
-    theme: 'Beach days',
-    altText: 'A tropical beach at sunrise with turquoise waves, golden sand, palms, and a striped umbrella.',
+    altText: 'A tropical night skyline with a glowing moon, twinkling stars, silhouetted palms, and a warm lantern.',
     themeStyle: heroThemeStyles[0],
+    illustration: 'city',
+  },
+  {
+    title: 'Explore every street.',
+    accentTitle: 'Find your own rhythm.',
+    subtitle: 'Keep your shared itinerary close, from the must-see sights to the little hidden gems.',
+    altText: 'A tropical beach at sunrise with turquoise waves, golden sand, palms, and a striped umbrella.',
+    themeStyle: heroThemeStyles[1],
     illustration: 'beach',
   },
   {
     title: 'Chase the view.',
     accentTitle: 'Find your next favorite.',
     subtitle: 'Make room for mountain trails, snowy peaks, and the stories your friends will retell.',
-    theme: 'Mountain escapes',
     altText: 'Layered teal mountains with pink-tinted snowy peaks, pine trees, and a yellow sun.',
-    themeStyle: heroThemeStyles[1],
-    illustration: 'mountains',
-  },
-  {
-    title: 'Explore every street.',
-    accentTitle: 'Find your own rhythm.',
-    subtitle: 'Keep your shared itinerary close, from the must-see sights to the little hidden gems.',
-    theme: 'City breaks',
-    altText: 'A tropical night skyline with a glowing moon, twinkling stars, silhouetted palms, and a warm lantern.',
     themeStyle: heroThemeStyles[2],
-    illustration: 'city',
+    illustration: 'mountains',
   },
   {
     title: 'Take the long way.',
     accentTitle: 'Make it worth the miles.',
     subtitle: 'Map out a road trip with friends and split the shared costs fairly along the way.',
-    theme: 'Open-road trips',
     altText: 'A winding road through a lush tropical island with bright leaves, flowers, and a colorful bird.',
     themeStyle: heroThemeStyles[3],
     illustration: 'countryside',
@@ -70,6 +67,10 @@ interface HeroSlideProps {
   ctaLabel: string
   showCta: boolean
   reducedMotion: boolean
+  authMode: 'idle' | 'login' | 'signup'
+  onAuthModeChange?: (mode: 'login' | 'signup') => void
+  onCloseAuth?: () => void
+  onCtaClick?: (trigger: HTMLButtonElement) => void
 }
 
 function TravelIllustration({ slide }: { slide: HeroSlideData }) {
@@ -79,14 +80,6 @@ function TravelIllustration({ slide }: { slide: HeroSlideData }) {
     case 'beach':
       scene = (
         <>
-          <defs>
-            <linearGradient id="beach-sunrise" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0" stopColor="#fff3a1" />
-              <stop offset=".58" stopColor="#ffd0a1" />
-              <stop offset="1" stopColor="#91e2d6" />
-            </linearGradient>
-          </defs>
-          <rect width="640" height="500" fill="url(#beach-sunrise)" />
           <circle cx="466" cy="117" r="76" fill="#fff7bd" opacity=".28" />
           <circle cx="466" cy="117" r="48" fill="#ffda53" />
           <g className="hero-scene-cloud">
@@ -117,14 +110,6 @@ function TravelIllustration({ slide }: { slide: HeroSlideData }) {
     case 'mountains':
       scene = (
         <>
-          <defs>
-            <linearGradient id="mountain-sky" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#a8e5fa" />
-              <stop offset=".68" stopColor="#d6f4df" />
-              <stop offset="1" stopColor="#ffd9c6" />
-            </linearGradient>
-          </defs>
-          <rect width="640" height="500" fill="url(#mountain-sky)" />
           <circle cx="490" cy="115" r="66" fill="#ffe66d" opacity=".28" />
           <circle cx="490" cy="115" r="40" fill="#ffdc51" />
           <g className="hero-scene-cloud">
@@ -148,17 +133,11 @@ function TravelIllustration({ slide }: { slide: HeroSlideData }) {
       scene = (
         <>
           <defs>
-            <linearGradient id="night-sky" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#20205e" />
-              <stop offset=".64" stopColor="#624078" />
-              <stop offset="1" stopColor="#f08b5d" />
-            </linearGradient>
             <radialGradient id="lantern-glow">
               <stop offset="0" stopColor="#fff3a3" stopOpacity=".95" />
               <stop offset="1" stopColor="#ff8e52" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <rect width="640" height="500" fill="url(#night-sky)" />
           <circle cx="466" cy="115" r="68" fill="#ffe174" opacity=".12" />
           <circle cx="466" cy="115" r="39" fill="#ffe174" />
           <path d="M452 98c12-12 28-15 45-10-9 1-16 6-21 13 10-4 20-3 29 3-18 1-31 10-39 24-11-6-16-16-14-30z" fill="#fff5bd" opacity=".75" />
@@ -194,14 +173,6 @@ function TravelIllustration({ slide }: { slide: HeroSlideData }) {
     case 'countryside':
       scene = (
         <>
-          <defs>
-            <linearGradient id="island-sky" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0" stopColor="#d8f36f" />
-              <stop offset=".55" stopColor="#a9e9a6" />
-              <stop offset="1" stopColor="#91e8df" />
-            </linearGradient>
-          </defs>
-          <rect width="640" height="500" fill="url(#island-sky)" />
           <circle cx="470" cy="113" r="43" fill="#fff3a1" />
           <g className="hero-scene-cloud">
             <path d="M181 111c4-16 25-20 36-6 10-24 45-22 52 4 19-4 32 18 22 31H191c-17-3-22-19-10-29z" fill="#fffdf4" opacity=".85" />
@@ -240,7 +211,7 @@ function TravelIllustration({ slide }: { slide: HeroSlideData }) {
       viewBox="0 0 640 500"
       role="img"
       aria-label={slide.altText}
-      className="h-auto w-full rounded-[1.8rem]"
+      className="h-auto w-full"
       xmlns="http://www.w3.org/2000/svg"
     >
       {scene}
@@ -248,67 +219,111 @@ function TravelIllustration({ slide }: { slide: HeroSlideData }) {
   )
 }
 
-function HeroSlide({ slide, index, ctaHref, ctaLabel, showCta, reducedMotion }: HeroSlideProps) {
+function HeroSlide({
+  slide,
+  index,
+  ctaHref,
+  ctaLabel,
+  showCta,
+  reducedMotion,
+  authMode,
+  onAuthModeChange,
+  onCloseAuth,
+  onCtaClick,
+}: HeroSlideProps) {
+  const authOpen = authMode !== 'idle'
+  const copyContentRef = useRef<HTMLDivElement>(null)
+  const authPanelRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    if (authOpen) {
+      copyContentRef.current?.setAttribute('inert', '')
+      authPanelRef.current?.removeAttribute('inert')
+    } else {
+      copyContentRef.current?.removeAttribute('inert')
+      authPanelRef.current?.setAttribute('inert', '')
+    }
+  }, [authOpen])
+
   return (
     <div
       role="group"
       aria-roledescription="slide"
       aria-label={`${index + 1} of ${slides.length}: ${slide.title} ${slide.accentTitle}`}
-      className={`grid items-center gap-8 py-12 md:grid-cols-2 md:gap-10 lg:gap-16 lg:py-14${reducedMotion ? '' : ' hero-carousel-fade'}`}
+      className={`grid items-center gap-8 py-12 md:grid-cols-2 md:gap-10 lg:gap-16 lg:py-14${reducedMotion ? '' : ' hero-carousel-fade'}${authOpen ? ' hero-carousel-auth-open' : ''}`}
     >
-      <div className="max-w-2xl">
-        <p
-          className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors duration-700"
-          style={{
-            backgroundColor: 'var(--hero-badge-background)',
-            color: 'var(--hero-badge-foreground)',
-          }}
+      <div className="hero-carousel-copy hero-copy-stage max-w-2xl lg:-ml-8 xl:-ml-8 2xl:-ml-24">
+        <div
+          className={`hero-carousel-copy-content${authOpen ? ' is-hidden' : ''}`}
+          aria-hidden={authOpen}
+          ref={copyContentRef}
         >
-          <MapPinned aria-hidden="true" size={16} />
-          {slide.theme}
-        </p>
-        <h1
-          className="mt-5 text-4xl font-bold leading-tight tracking-tight transition-colors duration-700 sm:text-5xl lg:text-6xl"
-          style={{ color: 'var(--hero-foreground)' }}
-        >
-          {slide.title}{' '}
-          <span className="transition-colors duration-700" style={{ color: 'var(--hero-accent)' }}>
-            {slide.accentTitle}
-          </span>
-        </h1>
-        <p
-          className="mt-5 max-w-xl text-lg leading-8 transition-colors duration-700"
-          style={{ color: 'var(--hero-supporting)' }}
-        >
-          {slide.subtitle}
-        </p>
-        {showCta && (
-          <Link
-            to={ctaHref}
-            className="hero-carousel-cta mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold transition-colors duration-700"
-            style={{
-              backgroundColor: 'var(--hero-accent)',
-              color: 'var(--hero-button-text)',
-            }}
+          <h1
+            className="hero-carousel-heading text-4xl font-bold leading-tight tracking-tight transition-colors duration-700 sm:text-5xl lg:text-6xl"
+            style={{ color: 'var(--hero-foreground)' }}
           >
-            {ctaLabel}
-            <ArrowRight aria-hidden="true" size={18} />
-          </Link>
-        )}
-        <p
-          className="mt-4 text-sm transition-colors duration-700"
-          style={{ color: 'var(--hero-supporting)' }}
+            {slide.title}{' '}
+            <span className="transition-colors duration-700" style={{ color: 'var(--hero-accent)' }}>
+              {slide.accentTitle}
+            </span>
+          </h1>
+          <p
+            className="mt-5 max-w-xl text-lg leading-8 transition-colors duration-700"
+            style={{ color: 'var(--hero-supporting)' }}
+          >
+            {slide.subtitle}
+          </p>
+          {showCta && (onCtaClick ? (
+            <button
+              type="button"
+              onClick={(event) => onCtaClick(event.currentTarget)}
+              tabIndex={authOpen ? -1 : undefined}
+              className="hero-carousel-cta mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold transition-colors duration-700"
+              style={{
+                backgroundColor: 'var(--hero-accent)',
+                color: 'var(--hero-button-text)',
+              }}
+            >
+              {ctaLabel}
+              <ArrowRight aria-hidden="true" size={18} />
+            </button>
+          ) : (
+            <Link
+              to={ctaHref}
+              className="hero-carousel-cta mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold transition-colors duration-700"
+              style={{
+                backgroundColor: 'var(--hero-accent)',
+                color: 'var(--hero-button-text)',
+              }}
+            >
+              {ctaLabel}
+              <ArrowRight aria-hidden="true" size={18} />
+            </Link>
+          ))}
+          <p
+            className="mt-4 text-sm transition-colors duration-700"
+            style={{ color: 'var(--hero-supporting)' }}
+          >
+            Less coordinating. More looking forward to it.
+          </p>
+        </div>
+        <div
+          className={`hero-auth-panel${authOpen ? ' is-open' : ''}`}
+          aria-hidden={!authOpen}
+          ref={authPanelRef}
         >
-          Less coordinating. More looking forward to it.
-        </p>
+          {onAuthModeChange && onCloseAuth && (
+            <AuthForm
+              mode={authMode === 'signup' ? 'register' : 'login'}
+              embedded
+              open={authOpen}
+              onModeChange={(mode: AuthMode) => onAuthModeChange(mode === 'register' ? 'signup' : 'login')}
+              onClose={onCloseAuth}
+            />
+          )}
+        </div>
       </div>
-      <div
-        className="mx-auto w-full max-w-xl overflow-hidden rounded-[2.5rem] border border-white/50 p-1 shadow-xl lg:max-w-none"
-        style={{
-          backgroundColor: 'var(--hero-card-background)',
-          boxShadow: '0 24px 70px -32px var(--hero-glow)',
-        }}
-      >
+      <div className="hero-carousel-illustration mx-auto w-full max-w-xl lg:max-w-none">
         <TravelIllustration slide={slide} />
       </div>
     </div>
@@ -319,6 +334,10 @@ interface HeroCarouselProps {
   ctaHref: string
   ctaLabel: string
   showCta?: boolean
+  authMode?: 'idle' | 'login' | 'signup'
+  onAuthModeChange?: (mode: 'login' | 'signup') => void
+  onCloseAuth?: () => void
+  onCtaClick?: (trigger: HTMLButtonElement) => void
 }
 
 function prefersReducedMotion() {
@@ -331,6 +350,10 @@ export function HeroCarousel({
   ctaHref,
   ctaLabel,
   showCta = true,
+  authMode = 'idle',
+  onAuthModeChange,
+  onCloseAuth,
+  onCtaClick,
 }: HeroCarouselProps) {
   const { activeThemeIndex: activeIndex, setActiveThemeIndex: setActiveIndex } = useAppTheme()
   const [autoplayReset, setAutoplayReset] = useState(0)
@@ -396,10 +419,10 @@ export function HeroCarousel({
       onBlurCapture={handleBlur}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="hero-carousel-theme"
+      className="hero-carousel-theme min-h-screen"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="relative min-h-[58rem] sm:min-h-[54rem] md:min-h-[46rem] lg:min-h-[40rem]">
+        <div className="relative min-h-[58rem] pt-16 sm:min-h-[54rem] md:min-h-[46rem] lg:min-h-[40rem]">
           <div className="py-0 lg:px-14">
             <HeroSlide
               key={activeSlide.illustration}
@@ -409,52 +432,56 @@ export function HeroCarousel({
               ctaLabel={ctaLabel}
               showCta={showCta}
               reducedMotion={reducedMotion}
+              authMode={authMode}
+              onAuthModeChange={onAuthModeChange}
+              onCloseAuth={onCloseAuth}
+              onCtaClick={onCtaClick}
             />
           </div>
-          <div className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden items-center justify-between lg:flex">
-            <button
-              type="button"
-              aria-label="Previous slide"
-              onClick={() => goToSlide(activeIndex - 1)}
-              className="hero-carousel-arrow pointer-events-auto grid h-11 w-11 place-items-center rounded-full border bg-white shadow-md transition"
-              style={{
-                backgroundColor: 'var(--hero-arrow-background)',
-                borderColor: 'var(--hero-accent)',
-                color: 'var(--hero-accent)',
-              }}
-            >
-              <ArrowLeft aria-hidden="true" size={20} />
-            </button>
-            <button
-              type="button"
-              aria-label="Next slide"
-              onClick={() => goToSlide(activeIndex + 1)}
-              className="hero-carousel-arrow pointer-events-auto grid h-11 w-11 place-items-center rounded-full border bg-white shadow-md transition"
-              style={{
-                backgroundColor: 'var(--hero-arrow-background)',
-                borderColor: 'var(--hero-accent)',
-                color: 'var(--hero-accent)',
-              }}
-            >
-              <ArrowRight aria-hidden="true" size={20} />
-            </button>
-          </div>
-          <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-3">
-            {slides.map((slide, index) => (
-              <button
-                key={slide.illustration}
-                type="button"
-                aria-label={`Go to slide ${index + 1}: ${slide.title} ${slide.accentTitle}`}
-                aria-pressed={index === activeIndex}
-                onClick={() => goToSlide(index)}
-                className={`hero-carousel-dot h-3 rounded-full transition-all${index === activeIndex ? ' w-8' : ' w-3'}`}
-                style={{
-                  backgroundColor: 'var(--hero-accent)',
-                  opacity: index === activeIndex ? 1 : 0.36,
-                }}
-              />
-            ))}
-          </div>
+          {authMode === 'idle' && (
+            <>
+              <div className="pointer-events-none absolute inset-y-0 left-0 right-0 hidden items-center justify-between lg:flex">
+                <button
+                  type="button"
+                  aria-label="Previous slide"
+                  onClick={() => goToSlide(activeIndex - 1)}
+                  className="hero-carousel-arrow hero-carousel-previous pointer-events-auto relative -left-6 grid h-11 w-11 place-items-center rounded-full bg-transparent transition 2xl:-left-24"
+                  style={{
+                    color: 'var(--hero-accent)',
+                  }}
+                >
+                  <ArrowLeft aria-hidden="true" size={20} />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next slide"
+                  onClick={() => goToSlide(activeIndex + 1)}
+                  className="hero-carousel-arrow pointer-events-auto relative left-[30px] grid h-11 w-11 place-items-center rounded-full bg-transparent transition"
+                  style={{
+                    color: 'var(--hero-accent)',
+                  }}
+                >
+                  <ArrowRight aria-hidden="true" size={20} />
+                </button>
+              </div>
+              <div className="absolute inset-x-0 bottom-[-72px] flex items-center justify-center gap-3">
+                {slides.map((slide, index) => (
+                  <button
+                    key={slide.illustration}
+                    type="button"
+                    aria-label={`Go to slide ${index + 1}: ${slide.title} ${slide.accentTitle}`}
+                    aria-pressed={index === activeIndex}
+                    onClick={() => goToSlide(index)}
+                    className={`hero-carousel-dot h-1.5 scale-[1.3] rounded-full transition-all${index === activeIndex ? ' w-4' : ' w-1.5'}`}
+                    style={{
+                      backgroundColor: 'var(--hero-accent)',
+                      opacity: index === activeIndex ? 1 : 0.36,
+                    }}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </section>

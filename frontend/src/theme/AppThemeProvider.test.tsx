@@ -50,20 +50,20 @@ describe('application theme provider', () => {
   it('rotates the shared palette and matching decorative artwork every three seconds off the homepage', () => {
     renderAtPath('/trips')
 
+    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'city')
+    expect(document.querySelector('[data-app-theme-artwork]')).toHaveAttribute(
+      'data-app-theme-artwork',
+      'city',
+    )
+
+    advance(2999)
+    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'city')
+    advance(1)
+
     expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'beach')
     expect(document.querySelector('[data-app-theme-artwork]')).toHaveAttribute(
       'data-app-theme-artwork',
       'beach',
-    )
-
-    advance(2999)
-    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'beach')
-    advance(1)
-
-    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'mountains')
-    expect(document.querySelector('[data-app-theme-artwork]')).toHaveAttribute(
-      'data-app-theme-artwork',
-      'mountains',
     )
   })
 
@@ -73,7 +73,7 @@ describe('application theme provider', () => {
     expect(document.querySelector('[data-app-theme-artwork]')).not.toBeInTheDocument()
     advance(6000)
 
-    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'beach')
+    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'city')
   })
 
   it('keeps the active theme stable when reduced motion is requested', () => {
