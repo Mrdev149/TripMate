@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { authApi } from './api/auth'
 import { setToken } from './auth/tokenStorage'
@@ -60,5 +60,18 @@ describe('application routes', () => {
 
     expect(await screen.findByRole('heading', { name: 'Sign in to TripMate' })).toBeInTheDocument()
     expect(window.location.pathname).toBe('/login')
+  })
+
+  it('carries the selected homepage theme into the login page', async () => {
+    renderAtPath('/')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next slide' }))
+    fireEvent.click(screen.getAllByRole('link', { name: 'Log in' })[0])
+
+    expect(await screen.findByRole('heading', { name: 'Sign in to TripMate' })).toBeInTheDocument()
+    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'mountains')
+    expect(document.querySelector('[data-app-theme]')?.getAttribute('style')).toContain(
+      '--app-brand-rgb: 20 89 79',
+    )
   })
 })

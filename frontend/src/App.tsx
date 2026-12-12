@@ -14,6 +14,7 @@ import { NotificationsPage } from './features/notifications/NotificationsPage'
 import { AdminUsersPage } from './features/admin/AdminUsersPage'
 import { AdminUserDetailPage } from './features/admin/AdminUserDetailPage'
 import { Toaster } from 'sonner'
+import { AppThemeProvider } from './theme/AppThemeProvider'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -27,57 +28,59 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
-          <SessionExpiryRedirect />
-          <Routes>
-            <Route
-              path="/login"
-              element={
-                <PublicOnlyRoute>
-                  <AuthPage mode="login" />
-                </PublicOnlyRoute>
-              }
-            />
-            <Route
-              path="/register"
-              element={
-                <PublicOnlyRoute>
-                  <AuthPage mode="register" />
-                </PublicOnlyRoute>
-              }
-            />
-            <Route path="/invitations/accept" element={<InvitationPage />} />
-            <Route path="/" element={<HomePage />} />
-            <Route
-              element={
-                <ProtectedRoute>
-                  <AppLayout />
-                </ProtectedRoute>
-              }
-            >
-              <Route path="/trips" element={<TripsPage />} />
-              <Route path="/trips/:tripId" element={<TripWorkspace />} />
-              <Route path="/settings" element={<AccountSettingsPage />} />
-              <Route path="/notifications" element={<NotificationsPage />} />
+          <AppThemeProvider>
+            <SessionExpiryRedirect />
+            <Routes>
               <Route
-                path="/admin/users"
+                path="/login"
                 element={
-                  <AdminRoute>
-                    <AdminUsersPage />
-                  </AdminRoute>
+                  <PublicOnlyRoute>
+                    <AuthPage mode="login" />
+                  </PublicOnlyRoute>
                 }
               />
               <Route
-                path="/admin/users/:id"
+                path="/register"
                 element={
-                  <AdminRoute>
-                    <AdminUserDetailPage />
-                  </AdminRoute>
+                  <PublicOnlyRoute>
+                    <AuthPage mode="register" />
+                  </PublicOnlyRoute>
                 }
               />
-            </Route>
-            <Route path="*" element={<Navigate to="/trips" replace />} />
-          </Routes>
-          <Toaster position="top-right" richColors closeButton />
+              <Route path="/invitations/accept" element={<InvitationPage />} />
+              <Route path="/" element={<HomePage />} />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <AppLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route path="/trips" element={<TripsPage />} />
+                <Route path="/trips/:tripId" element={<TripWorkspace />} />
+                <Route path="/settings" element={<AccountSettingsPage />} />
+                <Route path="/notifications" element={<NotificationsPage />} />
+                <Route
+                  path="/admin/users"
+                  element={
+                    <AdminRoute>
+                      <AdminUsersPage />
+                    </AdminRoute>
+                  }
+                />
+                <Route
+                  path="/admin/users/:id"
+                  element={
+                    <AdminRoute>
+                      <AdminUserDetailPage />
+                    </AdminRoute>
+                  }
+                />
+              </Route>
+              <Route path="*" element={<Navigate to="/trips" replace />} />
+            </Routes>
+            <Toaster position="top-right" richColors closeButton />
+          </AppThemeProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

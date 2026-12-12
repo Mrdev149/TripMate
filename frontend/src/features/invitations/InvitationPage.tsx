@@ -161,7 +161,7 @@ export function InvitationPage() {
 
 function InvitationShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-soft via-white to-sky-50 px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
       <div className="w-full max-w-lg">
         <Link
           to="/"

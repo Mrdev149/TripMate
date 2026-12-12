@@ -34,9 +34,7 @@ export function Button({
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <section
-      className={`rounded-2xl border border-slate-100 bg-white p-5 shadow-card ${className}`}
-    >
+    <section className={`app-theme-card rounded-2xl border p-5 shadow-card ${className}`}>
       {children}
     </section>
   )

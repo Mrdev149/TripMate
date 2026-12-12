@@ -8,7 +8,7 @@ sessionId: session-261212-134533-w6yi
 Add a responsive public landing page at `/` to the TripMate React + TypeScript frontend. Visitors can understand the product and navigate to registration or login without signing in; authenticated users are offered their dashboard.
 
 ### Scope
-- In scope: the existing public landing page and carousel.
+- In scope: the public landing page and carousel, plus synchronized theme rotation and matching decorative travel artwork on other frontend routes.
 - Out of scope: trip location sharing, unrelated changes to protected features or auth flows.
 
 ### Functional Requirements
@@ -17,6 +17,8 @@ Add a responsive public landing page at `/` to the TripMate React + TypeScript f
 - Logged-out navigation presents links to `/login` and `/register`; logged-in navigation and the primary call to action lead to `/trips`, the existing dashboard and post-login destination.
 - The page includes a sticky brand navigation bar, responsive travel-themed hero with an accessible inline SVG illustration, product feature cards grounded in current app capabilities, original unattributed travel taglines, a second registration/dashboard CTA, and a footer with the current year.
 - The hero is an accessible four-slide carousel with local inline SVG travel scenes, three-second autoplay, manual controls, touch swipes, pause-on-hover/focus, and reduced-motion support.
+- Give each hero slide its own tropical gradient, accent styling, colorful inline illustration, and gentle reduced-motion-aware visual transitions without changing copy, layout, or carousel behavior.
+- Across non-home routes, rotate the shared tropical theme every three seconds and show a matching, decorative inline SVG travel scene; keep the homepage carousel as the theme source on `/` and disable timed changes for reduced-motion users.
 - Use semantic landmarks, keyboard-accessible controls, visible focus, and descriptive accessible names; keep the layout responsive from mobile through desktop.
 
 # Technical Design
@@ -38,6 +40,7 @@ Add a responsive public landing page at `/` to the TripMate React + TypeScript f
 - Use original taglines rather than attributing invented or unverified quotations. Keep the footer year dynamic.
 - Implement the hero carousel from typed slide data with four inline SVG scenes, CSS cross-fade transitions, timer cleanup, accessible slide/control labels, and no autoplay or animation when reduced motion is requested.
 - Preserve existing protected trip navigation and authentication behavior while removing location-sharing-specific additions.
+- Keep global theme cycling in the shared provider, avoid a second competing homepage timer, and render decorative per-theme SVG artwork behind non-home route content without affecting interaction or readability.
 
 ### File Structure
 - Add `frontend/src/features/home/HomePage.tsx` for the landing page and its small local components.
@@ -59,6 +62,7 @@ Add a responsive public landing page at `/` to the TripMate React + TypeScript f
 - A logged-out visitor requesting a protected route is redirected to `/login`; existing public invitation acceptance and auth routes retain current behavior.
 - The mobile navigation can be opened and closed by keyboard-accessible controls, and page content retains semantic landmarks and accessible names.
 - Carousel autoplay advances every three seconds, pauses on hover/focus, responds to dots/arrows/swipes, and stays static when reduced motion is enabled.
+- On non-home routes the shared palette and decorative travel artwork rotate together every three seconds; reduced-motion users receive a stable theme and existing navigation/auth behavior remains unchanged.
 - Verify the Share location trip tab, location API/hooks, and location backend package are absent; retain the homepage and existing protected-route behavior.
 
 # Delivery Steps
@@ -126,3 +130,32 @@ Remove the location-sharing feature and its feature-specific integration changes
 - Undo location-only changes to `TripService` and `SecurityConfig`; retain any unrelated existing changes in those files.
 - Confirmed no Share location tab, frontend location API/hooks/components, backend location package, or Leaflet dependencies remain; preserved the homepage, carousel, authentication, and unrelated trip features.
 - Frontend lint, build, and all 19 tests pass. Backend compilation succeeded and five tests passed; the application-context test failed because MySQL rejected the configured root password.
+
+### ✓ Step 11: Tropicalize the homepage hero slider
+Refresh only the four hero slides' visual presentation while preserving their text, layout, buttons, routing, and carousel logic.
+- Add per-slide CSS theme variables for soft tropical gradients, readable accent/button colors, and illustration-card glow.
+- Redraw the existing beach, mountain, night-city, and countryside SVG scenes with colorful tropical details and restrained motion that respects reduced-motion preferences.
+- Style the badge, highlighted headline, CTA, arrows, and active dot from each slide's theme; add focused visual-theme coverage and run frontend lint, build, and tests.
+
+### ✓ Step 12: Theme the closing homepage call to action
+Restore the footer's original styling and apply the active hero slide's theme to the “Your great trip starts here” call to action without changing carousel behavior or routing.
+- Share the current slide's theme colors with the closing call-to-action section using readable contrast and smooth theme transitions.
+- Add focused coverage confirming the closing section follows the active slide theme and keeps its existing navigation destination.
+- Restore the footer's original styling and run frontend lint, build, and tests; rebuild the frontend Docker service and smoke-check the homepage if available.
+
+### ✓ Step 13: Apply the active hero theme across the application
+Make the selected tropical hero palette follow users across homepage, authentication, dashboard, and trip pages without changing their functionality or navigation.
+- Share active theme state above the router and preserve the selected theme when navigating between routes.
+- Apply theme-aware colors and transitions to shared layouts and page surfaces while keeping contrast, focus visibility, and responsive behavior.
+- Add tests confirming theme selection propagates across routes and existing auth/navigation behavior remains intact.
+
+### ✓ Step 14: Verify application-wide theme behavior
+Validate all frontend pages and the Docker-served application after the global theme integration.
+- Run frontend lint, build, and tests; fix any issues introduced by the theme changes.
+- Rebuild the frontend Docker service and smoke-check the site if available.
+
+### ✓ Step 15: Rotate themed artwork throughout the app
+Non-home routes rotate through the same tropical themes as the homepage, with matching local SVG artwork and reduced-motion support.
+- Keep the homepage carousel as the only timer on `/`; rotate the shared theme every three seconds on other routes and clean up timers on route changes/unmount.
+- Render one responsive, decorative inline SVG scene matching the current theme behind the non-home content, without obscuring controls or text.
+- Add tests for timed theme rotation, matching artwork, and reduced-motion behavior; run frontend lint, build, and tests, then rebuild and smoke-check Docker if available.

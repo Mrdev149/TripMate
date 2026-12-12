@@ -60,8 +60,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   const expired = searchParams.get('expired') === '1'
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-soft via-white to-sky-50">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-canvas">
+      <header className="app-theme-header sticky top-0 z-30 border-b backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6">
           <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg font-bold text-ink">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white">

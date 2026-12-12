@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+@property --app-page-start {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fffaf0;
+}
+
+@property --app-page-end {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #eaf8f3;
+}
+
 :root {
   font-family:
     Inter,
@@ -36,7 +48,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #2457d6;
+  outline: 2px solid rgb(var(--app-brand-rgb, 36 87 214));
   outline-offset: 2px;
 }
 ::selection {
@@ -59,8 +71,265 @@ textarea:focus-visible {
   animation: hero-carousel-fade 600ms ease-out both;
 }
 
+@property --hero-bg-start {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff09a;
+}
+
+@property --hero-bg-middle {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffd2a7;
+}
+
+@property --hero-bg-end {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b7f1de;
+}
+
+@property --hero-cta-start {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #b7f1de;
+}
+
+@property --hero-cta-end {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d8f7e9;
+}
+
+.home-page-theme {
+  transition:
+    --hero-bg-start 700ms ease-in-out,
+    --hero-bg-middle 700ms ease-in-out,
+    --hero-bg-end 700ms ease-in-out,
+    --hero-cta-start 700ms ease-in-out,
+    --hero-cta-end 700ms ease-in-out;
+}
+
+.app-theme-root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--app-page-start), var(--app-page-end));
+  transition:
+    --app-page-start 700ms ease-in-out,
+    --app-page-end 700ms ease-in-out,
+    --hero-bg-start 700ms ease-in-out,
+    --hero-bg-middle 700ms ease-in-out,
+    --hero-bg-end 700ms ease-in-out,
+    --hero-cta-start 700ms ease-in-out,
+    --hero-cta-end 700ms ease-in-out;
+}
+
+.app-theme-content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+.app-theme-artwork {
+  position: fixed;
+  z-index: 0;
+  right: -5rem;
+  bottom: -3rem;
+  width: min(58vw, 48rem);
+  max-height: 78vh;
+  overflow: visible;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.app-theme-artwork-scene {
+  animation: app-theme-artwork-enter 700ms ease both;
+  transform-origin: center;
+}
+
+@keyframes app-theme-artwork-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.app-theme-header {
+  background-color: rgb(var(--app-surface-rgb, 255 255 255) / 0.94);
+  border-color: var(--app-border-color, #e2e8f0);
+  transition:
+    background-color 700ms ease,
+    border-color 700ms ease;
+}
+
+.app-theme-surface {
+  background-color: rgb(var(--app-surface-rgb, 255 255 255));
+  border-color: var(--app-border-color, #e2e8f0);
+  transition:
+    background-color 700ms ease,
+    border-color 700ms ease;
+}
+
+.app-theme-root .app-theme-card {
+  border-color: var(--app-border-color, #f1f5f9);
+  box-shadow: 0 10px 30px rgb(21 34 53 / 0.07);
+  transition:
+    background-color 700ms ease,
+    border-color 700ms ease,
+    box-shadow 700ms ease;
+}
+
+.app-theme-root .app-theme-card:not(.bg-gradient-to-br) {
+  background-color: rgb(var(--app-surface-rgb, 255 255 255));
+}
+
+.home-theme-transition {
+  transition:
+    color 700ms ease,
+    background-color 700ms ease,
+    border-color 700ms ease;
+}
+
+.home-theme-button:hover {
+  filter: brightness(0.92);
+}
+
+.home-theme-link:hover {
+  background-color: var(--hero-badge-background);
+}
+
+.home-theme-cta {
+  background: linear-gradient(
+    120deg,
+    var(--hero-cta-start) 0%,
+    var(--hero-cta-end) 100%
+  );
+  transition: color 700ms ease;
+}
+
+.hero-carousel-theme {
+  background: linear-gradient(
+    132deg,
+    var(--hero-bg-start) 0%,
+    var(--hero-bg-middle) 54%,
+    var(--hero-bg-end) 100%
+  );
+  transition:
+    --hero-bg-start 700ms ease-in-out,
+    --hero-bg-middle 700ms ease-in-out,
+    --hero-bg-end 700ms ease-in-out;
+}
+
+.hero-carousel-cta:hover,
+.hero-carousel-arrow:hover {
+  filter: brightness(0.92);
+}
+
+.hero-carousel-arrow {
+  transition:
+    background-color 500ms ease,
+    border-color 500ms ease,
+    color 500ms ease,
+    filter 150ms ease;
+}
+
+.hero-carousel-dot {
+  transition:
+    width 250ms ease,
+    opacity 500ms ease,
+    background-color 500ms ease;
+}
+
+.hero-scene-cloud {
+  transform-box: fill-box;
+  animation: hero-cloud-drift 12s ease-in-out infinite alternate;
+}
+
+.hero-scene-palm {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hero-palm-sway 5s ease-in-out infinite alternate;
+}
+
+.hero-scene-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-star-twinkle 2.2s ease-in-out infinite alternate;
+}
+
+.hero-scene-leaves {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: hero-palm-sway 6s ease-in-out infinite alternate;
+}
+
+@keyframes hero-cloud-drift {
+  from {
+    transform: translateX(-8px);
+  }
+  to {
+    transform: translateX(10px);
+  }
+}
+
+@keyframes hero-palm-sway {
+  from {
+    transform: rotate(-1.5deg);
+  }
+  to {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes hero-star-twinkle {
+  from {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-carousel-fade {
     animation: none;
+  }
+
+  .hero-carousel-theme,
+  .home-page-theme,
+  .app-theme-root,
+  .app-theme-artwork-scene,
+  .app-theme-header,
+  .app-theme-surface,
+  .app-theme-root .app-theme-card,
+  .home-theme-transition,
+  .home-theme-cta,
+  .hero-carousel-arrow,
+  .hero-carousel-dot {
+    transition: none;
+  }
+
+  .hero-scene-cloud,
+  .hero-scene-palm,
+  .hero-scene-star,
+  .hero-scene-leaves {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-theme-artwork {
+    right: -22vw;
+    bottom: -1rem;
+    width: 96vw;
+    max-height: 52vh;
+    opacity: 0.14;
   }
 }

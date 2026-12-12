@@ -43,7 +43,7 @@ export function AppLayout() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <header className="app-theme-header sticky top-0 z-30 border-b backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link
             to="/trips"
@@ -83,7 +83,7 @@ export function AppLayout() {
               </button>
               {notificationsOpen && (
                 <div
-                  className="absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
+                  className="app-theme-surface absolute right-0 top-12 z-40 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 shadow-xl"
                   role="region"
                   aria-label="Notifications"
                 >
@@ -184,7 +184,7 @@ export function AppLayout() {
         {mobileMenuOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="border-t border-slate-100 bg-white px-4 py-3 md:hidden"
+            className="app-theme-header border-t px-4 py-3 md:hidden"
           >
             <NavLink to="/trips" onClick={closeMenus} className={navClass}>
               My trips

@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AppThemeProvider } from '../../theme/AppThemeProvider'
 import { HeroCarousel } from './HeroCarousel'
 
 function setReducedMotion(reduced: boolean) {
@@ -22,7 +23,9 @@ function setReducedMotion(reduced: boolean) {
 function renderCarousel() {
   return render(
     <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <HeroCarousel ctaHref="/register" ctaLabel="Get started" />
+      <AppThemeProvider>
+        <HeroCarousel ctaHref="/register" ctaLabel="Get started" />
+      </AppThemeProvider>
     </MemoryRouter>,
   )
 }
@@ -110,6 +113,34 @@ describe('hero carousel', () => {
     fireEvent.touchStart(carousel, { touches: [{ clientX: 240 }] })
     fireEvent.touchEnd(carousel, { changedTouches: [{ clientX: 160 }] })
     expect(screen.getByRole('group', { name: /2 of 4/i })).toBeInTheDocument()
+  })
+
+  it('updates the tropical theme and illustration for each selected slide', () => {
+    renderCarousel()
+
+    const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
+    expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#fff09a')
+    expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#075e61')
+    expect(
+      within(carousel).getByRole('img', {
+        name: /tropical beach at sunrise with turquoise waves/i,
+      }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(within(carousel).getByRole('button', { name: 'Next slide' }))
+    expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#ade5fa')
+    expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#14594f')
+
+    fireEvent.click(within(carousel).getByRole('button', { name: 'Next slide' }))
+    expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#171b50')
+    expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#ffd166')
+    expect(
+      within(carousel).getByRole('img', { name: /tropical night skyline/i }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(within(carousel).getByRole('button', { name: 'Next slide' }))
+    expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#d5ef6d')
+    expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#155d42')
   })
 
   it('does not autoplay or animate when reduced motion is requested', () => {
