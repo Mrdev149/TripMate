@@ -1,2 +1,2 @@
 ALTER TABLE invitations
-MODIFY COLUMN token_hash VARCHAR(64) NULL;
+ALTER COLUMN token_hash TYPE VARCHAR(64);

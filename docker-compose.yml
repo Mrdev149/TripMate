@@ -1,35 +1,21 @@
 services:
-  mysql:
-    image: mysql:8.4
-    container_name: tripmate-mysql
+  postgres:
+    image: postgres:16-alpine
+    container_name: tripmate-postgres
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: tripmate_db
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: tripmate_db
+      POSTGRES_USER: ${DB_USERNAME:-tripmate}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
     ports:
-      - "3307:3306"
+      - "5433:5432"
     volumes:
-      - tripmate-mysql-data:/var/lib/mysql
+      - tripmate-postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL" ,"mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} || exit 1"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 10
-
-  redis:
-    image: redis:7-alpine
-    container_name: tripmate-redis
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - tripmate-redis-data:/data
-    command: redis-server --appendonly yes
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   app:
     build:
@@ -41,18 +27,14 @@ services:
       - .env
     environment:
       PORT: 8080
-      DB_URL: "jdbc:mysql://mysql:3306/tripmate_db"
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_USERNAME: ""
-      REDIS_PASSWORD: ""
-      REDIS_SSL_ENABLED: "false"
+      DB_URL: "jdbc:postgresql://postgres:5432/tripmate_db"
+      DB_USERNAME: ${DB_USERNAME:-tripmate}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      DOCUMENT_STORAGE: ${DOCUMENT_STORAGE:-local}
     ports:
       - "8080:8080"
     depends_on:
-      mysql:
-        condition: service_healthy
-      redis:
+      postgres:
         condition: service_healthy
 
   frontend:
@@ -69,5 +51,4 @@ services:
       - app
 
 volumes:
-  tripmate-mysql-data:
-  tripmate-redis-data:
+  tripmate-postgres-data:

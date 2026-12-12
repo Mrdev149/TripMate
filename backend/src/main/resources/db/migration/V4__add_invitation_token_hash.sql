@@ -1,6 +1,6 @@
 ALTER TABLE invitations
 ADD COLUMN token_hash
-VARCHAR(62)NULL;
+VARCHAR(62) NULL;
 
 CREATE UNIQUE INDEX
 uk_invitations_token_hash

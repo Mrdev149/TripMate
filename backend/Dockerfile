@@ -15,8 +15,14 @@ FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
-COPY --from=build /app/target/tripmate-*.jar app.jar
+RUN groupadd --system app && useradd --system --uid 10001 --gid app app \
+    && mkdir -p /app/uploads/documents \
+    && chown -R 10001:10001 /app
 
-EXPOSE 10000
+COPY --from=build --chown=10001:10001 /app/target/tripmate-*.jar app.jar
+
+USER 10001:10001
+
+EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "app.jar"]

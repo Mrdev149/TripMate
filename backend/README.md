@@ -10,23 +10,23 @@ TripMate is a Spring Boot REST API for planning trips with other people. It prov
 - **Member invitations**: Invite by email with a proposed trip role. Invitation tokens are stored as SHA-256 hashes, expire after 48 hours, and can be accepted or rejected by the invited account. Invitation email delivery uses the Resend API.
 - **Expenses and balances**: Record categorized expenses and member shares. Split amounts must add up to the expense total; trip balances account for expenses and recorded settlements.
 - **Settlements**: Record payments between trip members to settle shared costs.
-- **Trip documents**: Upload, list, download, and delete trip documents. Files are stored on the application filesystem; upload limits are 10 MB.
+- **Trip documents**: Upload, list, download, and delete trip documents. File storage is selectable between the local filesystem and PostgreSQL; uploads are limited to 10 MiB.
 - **Notifications**: View a user's notifications and mark them as read. Invitation events create in-app notifications for existing users and trip owners.
 - **Administration**: Admin controller endpoints support listing, viewing, editing, activating/deactivating, resetting passwords for, and deleting user accounts. See the security note below before exposing these endpoints.
-- **API and operations**: OpenAPI/Swagger documentation, health and info actuator endpoints, Flyway migrations, and Docker Compose definitions for the API, MySQL, and Redis.
+- **API and operations**: OpenAPI/Swagger documentation, a public health actuator endpoint, PostgreSQL Flyway migrations, and Docker Compose definitions for the API and PostgreSQL.
 
 ## Architecture
 
-The application is a Java 21 / Spring Boot 4.1.1 service built with Maven. It uses Spring MVC for HTTP endpoints, Spring Security and JJWT for authentication, Spring Data JPA for persistence, MySQL for relational data, and Flyway for schema migrations. DTOs separate API request/response shapes from JPA entities.
+The application is a Java 21 / Spring Boot 4.1.1 service built with Maven. It uses Spring MVC for HTTP endpoints, Spring Security and JJWT for authentication, Spring Data JPA for persistence, PostgreSQL (including Neon PostgreSQL) for relational data, and Flyway for schema migrations. DTOs separate API request/response shapes from JPA entities.
 
 The Java packages are organized by feature. Most features follow the same layering:
 
 1. A **controller** maps an HTTP route, validates incoming DTOs, and obtains the authenticated user's identity.
 2. A **service** applies business rules, authorization checks, and transaction boundaries.
-3. A **repository** performs persistence operations on **entities** stored in MySQL.
+3. A **repository** performs persistence operations on **entities** stored in PostgreSQL.
 4. The controller returns a response DTO or an appropriate HTTP status.
 
-Cross-feature operations use services as well: invitations create notifications, while balance calculations combine expenses, expense splits, settlements, and trip members. Document metadata is stored in MySQL while file contents are stored under the configured local storage directory. Invitation email is sent through Resend's HTTP API.
+Cross-feature operations use services as well: invitations create notifications, while balance calculations combine expenses, expense splits, settlements, and trip members. Document metadata is stored in PostgreSQL; file contents use either the configured local storage directory or PostgreSQL `bytea` storage, selected by `DOCUMENT_STORAGE`. Invitation email is sent through Resend's HTTP API.
 
 ### Request flows
 
@@ -47,7 +47,7 @@ An expense request identifies its payer and the shares assigned to trip members.
 
 ## API overview
 
-All routes below are relative to the application base URL. The security filter chain permits all `/auth/**`, OpenAPI/Swagger, error, and health routes; other routes require a bearer token. Registration and login are intended to be public, but note that the change-password route also matches the `/auth/**` permit rule (see the security notes). Use the Swagger UI for request schemas and response details.
+All routes below are relative to the application base URL. Registration, login, invitation lookup, OpenAPI/Swagger, errors, and `/actuator/health` are public; `/auth/me`, password changes, admin operations, and other application routes require a bearer token and applicable authorization. Use the Swagger UI for request schemas and response details.
 
 | Area | Routes |
 | --- | --- |
@@ -66,12 +66,11 @@ There is no expense-list endpoint, settlement-list endpoint, or pending-invitati
 ## Technology and configuration
 
 - **Runtime and framework**: Java 21, Spring Boot 4.1.1, Spring MVC, Spring Security, Bean Validation
-- **Persistence**: MySQL, Spring Data JPA, Flyway SQL migrations (`src/main/resources/db/migration`)
+- **Persistence**: PostgreSQL (Neon in production), Spring Data JPA, Flyway SQL migrations (`src/main/resources/db/migration`)
 - **Boilerplate reduction**: Lombok
 - **Authentication**: JJWT 0.12.6 and BCrypt password encoding
-- **Cache integration**: Redis with a configured 10-minute cache TTL. Caching is enabled, but there are currently no `@Cacheable`, `@CachePut`, or `@CacheEvict` usages in the application services.
-- **API documentation and monitoring**: SpringDoc OpenAPI and Spring Boot Actuator (`health` and `info` are exposed)
-- **External service and files**: Resend for invitation email; filesystem storage for trip document contents
+- **API documentation and monitoring**: SpringDoc OpenAPI and Spring Boot Actuator (`/actuator/health` is exposed)
+- **External service and files**: Resend for invitation email; local-disk or PostgreSQL document storage
 - **Build and deployment**: Maven wrapper, multi-stage Dockerfile, Docker Compose
 
 The important environment variables and their defaults are:
@@ -79,25 +78,26 @@ The important environment variables and their defaults are:
 | Variable | Purpose / default |
 | --- | --- |
 | `PORT` | HTTP port; defaults to `8080`. |
-| `DB_URL` | JDBC URL; defaults to `jdbc:mysql://localhost:3306/tripmate_db`. |
-| `DB_USERNAME` | Database user; defaults to `root`. |
+| `DB_URL` | PostgreSQL JDBC URL; defaults to `jdbc:postgresql://localhost:5432/tripmate_db`. For Neon, use `jdbc:postgresql://<host>/<database>?sslmode=require`. |
+| `DB_USERNAME` | PostgreSQL database user; defaults to `tripmate`. |
 | `DB_PASSWORD` | Database password; required. |
 | `JWT_SECRET` | Base64-encoded signing secret; required. Use a securely generated key of at least 32 bytes before Base64 encoding. |
 | `RESEND_API_KEY` | Resend API key for invitation email; required by the current application configuration. |
 | `RESEND_FROM_EMAIL` | Resend sender address; defaults to `onboarding@resend.dev`. |
 | `APP_BASE_URL` | Base URL used to construct invitation links; defaults to `http://localhost:3000`. |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated allowed browser origins; defaults to `http://localhost:3000,http://localhost:5173`. |
-| `REDIS_HOST`, `REDIS_PORT` | Redis connection; default to `localhost` and `6379`. Optional `REDIS_USERNAME`, `REDIS_PASSWORD`, and `REDIS_SSL_ENABLED` configure Redis credentials/TLS. |
-| `DOCUMENT_STORAGE_DIR` | Local document directory; defaults to `uploads/documents`. |
+| `DOCUMENT_STORAGE` | `local` (default) writes files to disk; `db` stores bytes in PostgreSQL. |
+| `DOCUMENT_STORAGE_DIR` | Local document directory when `DOCUMENT_STORAGE=local`; defaults to `uploads/documents`. |
+| `DOCUMENT_MAX_SIZE_BYTES` | Maximum document size; defaults to 10 MiB (`10485760` bytes). |
 | `ADMIN_BOOTSTRAP_ENABLED` | Defaults to `false`; set to `true` to create the initial admin using `ADMIN_BOOTSTRAP_EMAIL`, `ADMIN_BOOTSTRAP_PASSWORD`, and optional `ADMIN_BOOTSTRAP_FULL_NAME`. |
 
-Hibernate is configured with `ddl-auto=validate`; Flyway applies the database migrations, and Hibernate checks the resulting schema rather than creating it. The migrations currently cover users/trips, collaboration and itineraries, expenses/settlements, invitation token changes, documents, and notifications.
+Flyway applies the PostgreSQL migrations, and Hibernate uses `ddl-auto=validate` to check the resulting schema rather than creating or updating it. The migrations cover users/trips, collaboration and itineraries, expenses/settlements, invitation token changes, documents, notifications, and PostgreSQL document bytes.
 
 ## Getting started
 
 ### Local development
 
-Prerequisites: JDK 21, MySQL 8, Redis 7, and the required environment variables described above. Create the `tripmate_db` database, start MySQL and Redis, and set `DB_PASSWORD`, `JWT_SECRET`, and `RESEND_API_KEY` in the application environment. MySQL and Redis connection values can be overridden using `DB_URL`, `DB_USERNAME`, `REDIS_HOST`, and `REDIS_PORT`.
+Prerequisites: JDK 21, PostgreSQL 16 (or a Neon PostgreSQL database), and the required environment variables described above. Create the `tripmate_db` database and set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, and `RESEND_API_KEY` in the application environment. Set `DOCUMENT_STORAGE=local` for filesystem storage during development.
 
 Build and run with the wrapper for your platform:
 
@@ -118,12 +118,15 @@ The API listens on `http://localhost:8080` by default.
 Docker Compose expects a `.env` file in the project root because the application service loads it. Add the required secrets before starting the services:
 
 ```dotenv
+DB_URL=jdbc:postgresql://localhost:5433/tripmate_db
+DB_USERNAME=tripmate
 DB_PASSWORD=replace-with-a-database-password
 JWT_SECRET=replace-with-a-base64-encoded-secret
 RESEND_API_KEY=re_your_resend_api_key
 RESEND_FROM_EMAIL=your-verified-sender@example.com
 APP_BASE_URL=http://localhost:3000
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5173
+DOCUMENT_STORAGE=local
 ```
 
 Then start and stop the stack:
@@ -133,7 +136,7 @@ docker compose up --build -d
 docker compose down
 ```
 
-The API is available at `http://localhost:8080`. Compose exposes MySQL on host port `3307` and Redis on `6379`; the application connects to the MySQL and Redis containers over the Compose network. Persistent volumes are defined for both services.
+The API is available at `http://localhost:8080`. Compose exposes PostgreSQL on host port `5433`, stores database data in a named volume, and connects the API to the database over the Compose network.
 
 ## API documentation and health
 
@@ -159,10 +162,10 @@ Swagger describes bearer authentication; use the **Authorize** control to provid
 │   │   │   ├── invitation/    # Invitations and Resend email integration
 │   │   │   ├── expense/       # Expenses, splits, and balances
 │   │   │   ├── settlement/    # Settlement records
-│   │   │   ├── document/      # Document metadata and filesystem storage
+│   │   │   ├── document/      # Document metadata and selectable file storage
 │   │   │   ├── notification/  # In-app notifications
 │   │   │   ├── common/        # Shared entity, exceptions, error responses
-│   │   │   └── config/        # OpenAPI, cache, and admin bootstrap configuration
+│   │   │   └── config/        # OpenAPI and admin bootstrap configuration
 │   │   └── resources/
 │   │       ├── application.properties
 │   │       └── db/migration/  # Versioned Flyway SQL migrations
@@ -174,13 +177,14 @@ Swagger describes bearer authentication; use the **Authorize** control to provid
 
 ## Security and implementation notes
 
-- The security filter chain is stateless: requests to protected endpoints need a valid bearer JWT. JWT lifetime is configured as one hour in `application.properties`.
+- The security filter chain is stateless: requests to protected endpoints need a valid bearer JWT. JWT lifetime is configured as one hour in `application.properties`; Spring method security enforces admin `@PreAuthorize` checks.
 - CORS allows `GET`, `POST`, `PATCH`, `DELETE`, and preflight `OPTIONS` from `CORS_ALLOWED_ORIGINS`; only `Authorization` and `Content-Type` headers are allowed.
-- The chain currently permits `/auth/**`, which includes `PATCH /auth/change-password`; that controller expects an authenticated principal. Restrict that route and verify its authentication behavior before exposing it.
-- The admin controller has a `@PreAuthorize("hasRole('ADMIN')")` annotation, but method security is not enabled in the current security configuration. Enable and verify method security before relying on that annotation to restrict admin endpoints.
+- `PATCH /auth/change-password` and `GET /auth/me` require authentication before the public `/auth/**` rule; unauthenticated API requests receive 401 and denied roles receive 403.
+- Only `/actuator/health` is exposed publicly; Actuator health details are hidden.
 - Invitation delivery calls Resend when an invitation is created. Configure a valid API key and sender; the email integration is not a local mock.
-- Uploaded documents live on the application filesystem, so deployments with multiple app instances need shared/persistent storage if files must be available across instances.
-- The tests include an application context-load smoke test and focused current-user profile service tests; the application context test requires configured database services.
+- Local document files live on the application filesystem. Free Render uses `DOCUMENT_STORAGE=db` because its web services have no persistent disk; storing large files in the database is a practical starter option, but Cloudflare R2 or Supabase Storage is a better long-term solution.
+- Render free services sleep after inactivity and the first request can take up to a minute; Neon's free tier may also pause its database when idle.
+- The tests include security coverage for admin authorization and anonymous password changes, along with application and service tests. The full application context test requires a configured PostgreSQL database.
 
 ## Tests
 

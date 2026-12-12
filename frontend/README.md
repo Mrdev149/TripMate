@@ -32,8 +32,12 @@ npm test
 - Trip CRUD and owner-aware member role/removal controls; invitation links follow the backend email URL `/invitations/accept?token=...` and resolve the trip ID through the public read-only lookup endpoint.
 - Day-grouped itineraries and activities, expenses with exact minor-unit splits, balances and suggested settlements, authenticated document upload/download, notifications, and client-guarded admin user management.
 
+## Render deployment
+
+The root `render.yaml` deploys this client as a free Render static site and the API as a free web service. `VITE_API_BASE_URL` is set in that file to the API's full public URL; update it if Render assigns a different API hostname. Static sites do not provide `RENDER_EXTERNAL_HOSTNAME`. Free Render services sleep after inactivity, so the first request can take up to a minute; Neon's free PostgreSQL tier may also pause while idle.
+
 ## API behavior constraints
 
 - Expense payer and settlement payer are the authenticated user; the backend request DTOs do not support selecting a different payer. Settlement dates are assigned server-side.
 - The backend has no expense history, settlement history, or pending-invitation list route. The client refreshes balances after writes and does not invent these routes.
-- Admin screens are hidden and guarded in the browser only; this does not secure backend endpoints while Spring method security is disabled.
+- Admin screens are hidden and guarded in the browser for usability; the backend also enforces admin authorization with Spring method security.

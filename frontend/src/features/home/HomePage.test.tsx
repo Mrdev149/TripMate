@@ -40,7 +40,7 @@ describe('home page', () => {
   it('shows public registration actions and semantic travel content when logged out', () => {
     renderHome()
 
-    expect(screen.getByRole('heading', { name: /plan the trip/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /TripMate makes it easy/i })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Log in' })).toHaveLength(2)
     expect(screen.getAllByRole('button', { name: 'Sign up' })).toHaveLength(2)
     expect(screen.getByRole('button', { name: 'Get started' })).toBeInTheDocument()

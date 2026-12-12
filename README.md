@@ -1,6 +1,6 @@
 # TripMate
 
-TripMate is a collaborative trip-planning application. The repository contains a Spring Boot REST API and a React web client, with Docker Compose configuration for running the full stack and its MySQL and Redis services.
+TripMate is a collaborative trip-planning application. The repository contains a Spring Boot REST API and a React web client, with Docker Compose configuration for running the full stack and PostgreSQL. Neon PostgreSQL is used for the free Render deployment.
 
 ## Repository layout
 
@@ -19,12 +19,12 @@ The API implementation details, route summary, and backend configuration are doc
 
 - Java 21 for local backend development
 - Node.js LTS and npm for local frontend development
-- MySQL 8 and Redis 7 for running the backend locally
+- PostgreSQL 16 for running the backend locally (or a Neon PostgreSQL database)
 - Docker Compose v2 for running the full stack in containers
 
 ## Run the backend locally
 
-Configure the required backend variables in the shell (`DB_PASSWORD`, `JWT_SECRET`, and `RESEND_API_KEY`), and ensure MySQL and Redis are available. Then, from the repository root:
+Configure the required backend variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET`, and `RESEND_API_KEY`) and ensure PostgreSQL is available. The application defaults to `jdbc:postgresql://localhost:5432/tripmate_db`; Compose exposes its PostgreSQL service on host port `5433`. Then, from the repository root:
 
 ```powershell
 Push-Location backend
@@ -56,7 +56,7 @@ Copy-Item .env.example .env
 docker compose up --build
 ```
 
-The web client is available at `http://localhost:3000`, the API at `http://localhost:8080`, and the OpenAPI specification at `http://localhost:8080/v3/api-docs`. Compose exposes MySQL on host port `3307` and Redis on `6379`.
+The web client is available at `http://localhost:3000`, the API at `http://localhost:8080`, and the OpenAPI specification at `http://localhost:8080/v3/api-docs`. Compose exposes PostgreSQL on host port `5433` and uses a named data volume. Set `DOCUMENT_STORAGE=local` for local filesystem uploads or `DOCUMENT_STORAGE=db` to store uploaded bytes in PostgreSQL.
 
 Stop the stack with:
 
@@ -64,30 +64,31 @@ Stop the stack with:
 docker compose down
 ```
 
-Use `docker compose down -v` only when you explicitly want to delete the MySQL and Redis data volumes.
+Use `docker compose down -v` only when you explicitly want to delete the PostgreSQL data volume.
 
 ## Deploy on Render
 
-The root `render.yaml` Blueprint defines a static frontend, a Spring Boot API, and a private MySQL 8.4 service. The API and database use paid Render plans because persistent disks are required to keep uploaded documents and database data across deploys; the frontend is a static site.
+The root `render.yaml` Blueprint defines a free Render web service for the API and a free static frontend. PostgreSQL and uploaded document bytes are stored in Neon; no Render database or persistent disk is created.
 
-1. Push this repository, including `render.yaml`, to a Git provider connected to Render.
-2. In Render, choose **New → Blueprint**, select the repository, and approve the resources from the Blueprint.
-3. Enter a Resend API key and a verified sender email when prompted. Render generates the JWT signing key and MySQL credentials.
-4. The Blueprint assumes the frontend URL is `https://tripmate-web.onrender.com`. If Render assigns a different hostname or you add a custom frontend domain, update `APP_BASE_URL` and `CORS_ALLOWED_ORIGINS` on `tripmate-api` to match, then redeploy the API.
-5. Confirm the API is healthy at `https://tripmate-api.onrender.com/actuator/health` (or the API URL shown in Render) and open the frontend URL.
+1. Create a Neon project and database, then copy its connection details. Set `DB_URL` to a JDBC URL such as `jdbc:postgresql://<host>/<database>?sslmode=require`, and provide the matching `DB_USERNAME` and `DB_PASSWORD`.
+2. Push this repository, including `render.yaml`, to GitHub.
+3. In Render, choose **New → Blueprint**, connect the repository, and create the two services.
+4. Enter the Neon values plus `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for the API service. Render generates `JWT_SECRET` automatically.
+5. The Blueprint assumes the frontend URL is `https://tripmate-web.onrender.com`. If Render assigns a different frontend hostname or you use a custom domain, update `APP_BASE_URL` and `CORS_ALLOWED_ORIGINS` on `tripmate-api`. The static site's `VITE_API_BASE_URL` is set to `https://tripmate-api.onrender.com` in `render.yaml`; update it there if Render assigns a different API hostname, then redeploy.
+6. Confirm the API is healthy at `https://tripmate-api.onrender.com/actuator/health` (or the API URL shown in Render) and open the frontend URL.
 
-The Blueprint uses a persistent disk for `/var/data/documents` and another for MySQL's `/var/lib/mysql`; do not remove or move either mount. The database is self-hosted as a private service, so configure regular MySQL backups (for example, `mysqldump`) separately. Redis is omitted because the app currently has no cache annotations; the Blueprint selects Spring's in-process cache instead.
+The Render API uses `DOCUMENT_STORAGE=db`, which stores document contents as PostgreSQL `bytea` data. A 10 MiB per-file limit is enforced. Free Render services sleep after inactivity, so their first request can take up to a minute; Neon may also pause its free database when idle. `RENDER_EXTERNAL_HOSTNAME` is not available for Render static sites, so the API's complete public URL is configured directly in the frontend build environment.
 
 ## Configuration and verification
 
-- The frontend reads `VITE_API_BASE_URL` (default `http://localhost:8080`). The backend reads `CORS_ALLOWED_ORIGINS` (default `http://localhost:3000,http://localhost:5173`) and can use `DB_HOST`, `DB_PORT`, and `DB_NAME` when `DB_URL` is not set.
+- The frontend reads `VITE_API_BASE_URL` (default `http://localhost:8080`). The backend reads `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`, plus `CORS_ALLOWED_ORIGINS` (default `http://localhost:3000,http://localhost:5173`).
+- Flyway manages the PostgreSQL schema and Hibernate validates it with `ddl-auto=validate`; schema changes should be made in migrations.
 - Frontend checks: from `frontend/`, run `npm run lint`, `npm run build`, and `npm test`.
 - Backend checks: from the repository root, run `Push-Location backend; .\mvnw.cmd test; Pop-Location` in PowerShell.
 
 ## Known backend issues and endpoint gaps
 
-- `PATCH /auth/change-password` matches the broad public `/auth/**` security rule even though its controller expects an authenticated principal. The frontend sends the bearer token, but the backend route must be narrowed to enforce authentication.
-- The admin controller uses `@PreAuthorize("hasRole('ADMIN')")`, but method security is not enabled. The frontend hides/guards the admin screens as a usability measure only; it is not a security boundary.
+- `PATCH /auth/change-password`, `GET /auth/me`, and admin APIs now enforce authentication/authorization in Spring Security; admin browser guards are not used as the backend security boundary.
 - Settlement creation currently maps to `POST /api/trips/{tripId}/settlements/settlements`; the client intentionally wraps this duplicated path in one API function.
 - There are no expense-list, settlement-list, or pending-invitation-list endpoints. The client displays current balances and handles invite email token links without fabricating history lists. `GET /auth/me` and public read-only `GET /api/invitations/lookup?token=...` were added to supply the authenticated role and invitation trip ID needed by the client.
 - The backend derives the payer for new expenses and settlements from the authenticated user; the frontend reflects that contract and does not offer a payer selector.
