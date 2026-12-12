@@ -1,0 +1,86 @@
+services:
+  - type: pserv
+    name: tripmate-mysql
+    runtime: image
+    plan: starter
+    image:
+      url: mysql:8.4
+    disk:
+      name: mysql-data
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+    envVars:
+      - key: MYSQL_DATABASE
+        value: tripmate_db
+      - key: MYSQL_USER
+        value: tripmate
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
+
+  - type: web
+    name: tripmate-api
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /actuator/health
+    disk:
+      name: tripmate-documents
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: DB_HOST
+        fromService:
+          name: tripmate-mysql
+          type: pserv
+          property: host
+      - key: DB_PORT
+        value: "3306"
+      - key: DB_NAME
+        value: tripmate_db
+      - key: DB_USERNAME
+        fromService:
+          name: tripmate-mysql
+          type: pserv
+          envVarKey: MYSQL_USER
+      - key: DB_PASSWORD
+        fromService:
+          name: tripmate-mysql
+          type: pserv
+          envVarKey: MYSQL_PASSWORD
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: APP_BASE_URL
+        value: https://tripmate-web.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://tripmate-web.onrender.com
+      - key: SPRING_CACHE_TYPE
+        value: simple
+      - key: DOCUMENT_STORAGE_DIR
+        value: /var/data/documents
+
+  - type: web
+    name: tripmate-web
+    runtime: static
+    buildCommand: >-
+      cd frontend && npm ci && VITE_API_BASE_URL="https://${API_HOST}" npm run
+      build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: API_HOST
+        fromService:
+          name: tripmate-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

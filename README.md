@@ -66,9 +66,21 @@ docker compose down
 
 Use `docker compose down -v` only when you explicitly want to delete the MySQL and Redis data volumes.
 
+## Deploy on Render
+
+The root `render.yaml` Blueprint defines a static frontend, a Spring Boot API, and a private MySQL 8.4 service. The API and database use paid Render plans because persistent disks are required to keep uploaded documents and database data across deploys; the frontend is a static site.
+
+1. Push this repository, including `render.yaml`, to a Git provider connected to Render.
+2. In Render, choose **New → Blueprint**, select the repository, and approve the resources from the Blueprint.
+3. Enter a Resend API key and a verified sender email when prompted. Render generates the JWT signing key and MySQL credentials.
+4. The Blueprint assumes the frontend URL is `https://tripmate-web.onrender.com`. If Render assigns a different hostname or you add a custom frontend domain, update `APP_BASE_URL` and `CORS_ALLOWED_ORIGINS` on `tripmate-api` to match, then redeploy the API.
+5. Confirm the API is healthy at `https://tripmate-api.onrender.com/actuator/health` (or the API URL shown in Render) and open the frontend URL.
+
+The Blueprint uses a persistent disk for `/var/data/documents` and another for MySQL's `/var/lib/mysql`; do not remove or move either mount. The database is self-hosted as a private service, so configure regular MySQL backups (for example, `mysqldump`) separately. Redis is omitted because the app currently has no cache annotations; the Blueprint selects Spring's in-process cache instead.
+
 ## Configuration and verification
 
-- The frontend reads `VITE_API_BASE_URL` (default `http://localhost:8080`). The backend reads `CORS_ALLOWED_ORIGINS` (default `http://localhost:3000,http://localhost:5173`).
+- The frontend reads `VITE_API_BASE_URL` (default `http://localhost:8080`). The backend reads `CORS_ALLOWED_ORIGINS` (default `http://localhost:3000,http://localhost:5173`) and can use `DB_HOST`, `DB_PORT`, and `DB_NAME` when `DB_URL` is not set.
 - Frontend checks: from `frontend/`, run `npm run lint`, `npm run build`, and `npm test`.
 - Backend checks: from the repository root, run `Push-Location backend; .\mvnw.cmd test; Pop-Location` in PowerShell.
 
