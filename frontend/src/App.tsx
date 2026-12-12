@@ -5,6 +5,7 @@ import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from './auth/RouteGuards'
 import { AppLayout } from './components/AppLayout'
 import { SessionExpiryRedirect } from './components/SessionExpiryRedirect'
 import { AuthPage } from './features/auth/AuthPage'
+import { HomePage } from './features/home/HomePage'
 import { InvitationPage } from './features/invitations/InvitationPage'
 import { TripsPage } from './features/trips/TripsPage'
 import { TripWorkspace } from './features/trips/TripWorkspace'
@@ -45,7 +46,7 @@ export default function App() {
               }
             />
             <Route path="/invitations/accept" element={<InvitationPage />} />
-            <Route path="/" element={<Navigate to="/trips" replace />} />
+            <Route path="/" element={<HomePage />} />
             <Route
               element={
                 <ProtectedRoute>

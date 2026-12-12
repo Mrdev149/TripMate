@@ -1,0 +1,128 @@
+---
+sessionId: session-261212-134533-w6yi
+---
+
+# Requirements
+
+### Overview & Goals
+Add a responsive public landing page at `/` to the TripMate React + TypeScript frontend. Visitors can understand the product and navigate to registration or login without signing in; authenticated users are offered their dashboard.
+
+### Scope
+- In scope: the existing public landing page and carousel.
+- Out of scope: trip location sharing, unrelated changes to protected features or auth flows.
+
+### Functional Requirements
+- `/` renders the home page for logged-out and logged-in visitors without redirecting either group.
+- Preserve existing `ProtectedRoute` behavior for protected trip/workspace, settings, notifications, and admin routes; logged-out visitors continue to be sent to `/login`. Leave the separate public invitation-acceptance route unchanged.
+- Logged-out navigation presents links to `/login` and `/register`; logged-in navigation and the primary call to action lead to `/trips`, the existing dashboard and post-login destination.
+- The page includes a sticky brand navigation bar, responsive travel-themed hero with an accessible inline SVG illustration, product feature cards grounded in current app capabilities, original unattributed travel taglines, a second registration/dashboard CTA, and a footer with the current year.
+- The hero is an accessible four-slide carousel with local inline SVG travel scenes, three-second autoplay, manual controls, touch swipes, pause-on-hover/focus, and reduced-motion support.
+- Use semantic landmarks, keyboard-accessible controls, visible focus, and descriptive accessible names; keep the layout responsive from mobile through desktop.
+
+# Technical Design
+
+### Current Implementation
+- `frontend/src/App.tsx` maps `/` to the public `HomePage`; protected feature routes remain nested under `ProtectedRoute`.
+- `frontend/src/auth/RouteGuards.tsx` uses `ProtectedRoute` and redirects unauthenticated visitors to `/login`; `PublicOnlyRoute` sends authenticated visitors from auth pages to `/trips`.
+- `frontend/src/auth/useAuth.ts` exposes the `user` and `loading` values from `AuthProvider`. The loading state reflects validation of a stored session and should be respected when deciding which navigation actions to show.
+- `frontend/src/components/AppLayout.tsx` uses `Compass` as the TripMate brand mark and demonstrates sticky navigation and mobile-menu conventions. `frontend/src/components/ui.tsx` provides `Button` and `Card` primitives.
+- `frontend/src/tailwind.config.js` defines `brand` (`#2457d6`), `brand-dark`, `brand-soft`, `ink`, `canvas`, and the shared card shadow. `frontend/src/styles.css` defines Inter/system fonts and a visible focus outline. `frontend/src/features/auth/AuthPage.test.tsx` demonstrates Vitest + Testing Library patterns.
+- `backend/src/main/java/com/tripmate/auth/security/SecurityConfig.java` keeps all unspecified routes authenticated without widening public matchers.
+- `frontend/src/features/trips/TripWorkspace.tsx` uses internal tab state and conditionally mounts one section at a time; `apiClient` adds the bearer token. Vitest runs in jsdom with `src/test/setup.ts`.
+
+### Proposed Changes
+- Add a dedicated `HomePage` under `frontend/src/features/home/`, using small local components for the navbar, reusable hero carousel, feature cards, and footer where useful; use React Router `Link` elements for navigation and the existing auth context to select the logged-in or logged-out actions.
+- Replace only the `/` redirect in `frontend/src/App.tsx` with the public home page. Leave auth routes, nested protected routes, route guards, and wildcard behavior unchanged.
+- Reuse the `Compass` icon, `Card` component, and Tailwind theme tokens; style navigation links with the existing button treatment where links are required. Draw the beach/travel scene as decorative inline SVG, avoiding added image assets and network/license dependencies.
+- Use compact mobile navigation with an accessible toggle (`aria-expanded` and a clear label), stack the hero illustration below copy on small screens, and use three or four cards to explain collaborative trip planning/itineraries, expense splitting/settlements, and invitations/documents.
+- Use original taglines rather than attributing invented or unverified quotations. Keep the footer year dynamic.
+- Implement the hero carousel from typed slide data with four inline SVG scenes, CSS cross-fade transitions, timer cleanup, accessible slide/control labels, and no autoplay or animation when reduced motion is requested.
+- Preserve existing protected trip navigation and authentication behavior while removing location-sharing-specific additions.
+
+### File Structure
+- Add `frontend/src/features/home/HomePage.tsx` for the landing page and its small local components.
+- Add `frontend/src/features/home/HomePage.test.tsx` for auth-aware page links, mobile navigation, and semantic content.
+- Add `frontend/src/features/home/HeroCarousel.tsx` for the reusable, typed carousel and `frontend/src/features/home/HeroCarousel.test.tsx` for autoplay, pause, controls, and reduced-motion behavior.
+- Add `frontend/src/App.test.tsx` for the actual root route and protected-route behavior; modify `frontend/src/App.tsx` to register the page at `/`.
+- Remove all location-sharing-only backend/frontend files and dependencies while retaining unrelated landing-page and authentication changes.
+
+# Testing
+
+### Validation Approach
+- Use Vitest and Testing Library for the public home page and router behavior, following `frontend/src/features/auth/AuthPage.test.tsx` patterns.
+- Run `npm run lint`, `npm run build`, and `npm test` from `frontend/`.
+- If the local app can be launched, smoke-check the responsive page and public/protected route behavior; rebuild the frontend with `docker compose up --build -d` to include the UI.
+
+### Key Scenarios
+- Logged-out visitors see `/` without a redirect, with login and registration actions; the hero and lower calls to action link to `/register`.
+- Logged-in visitors can remain on `/` and see dashboard actions to `/trips`; auth-aware actions do not appear before session loading is resolved.
+- A logged-out visitor requesting a protected route is redirected to `/login`; existing public invitation acceptance and auth routes retain current behavior.
+- The mobile navigation can be opened and closed by keyboard-accessible controls, and page content retains semantic landmarks and accessible names.
+- Carousel autoplay advances every three seconds, pauses on hover/focus, responds to dots/arrows/swipes, and stays static when reduced motion is enabled.
+- Verify the Share location trip tab, location API/hooks, and location backend package are absent; retain the homepage and existing protected-route behavior.
+
+# Delivery Steps
+
+### ✓ Step 1: Add the responsive public landing page
+A standalone home page presents TripMate’s real capabilities with responsive, accessible navigation and content.
+- Add `frontend/src/features/home/HomePage.tsx` (and colocated subcomponents if they improve clarity) with sticky branding, auth-aware navigation, a hero and inline travel SVG, feature cards, original taglines, lower CTA, and current-year footer.
+- Reuse the `Compass` mark, shared `Card`, React Router links, and existing Tailwind theme; do not add dependencies or backend changes.
+- Implement the mobile navigation and ensure the illustration stacks beneath the hero copy at narrow widths.
+
+### ✓ Step 2: Make `/` public and preserve protected routing
+The root route renders the landing page for all visitors while existing protected routes keep their current login redirect behavior.
+- Update `frontend/src/App.tsx` to render `HomePage` at `/` instead of redirecting to `/trips`.
+- Keep the existing auth routes, `ProtectedRoute`, and protected route tree unchanged; use `/trips` for authenticated dashboard actions.
+- Add `frontend/src/App.test.tsx` route coverage for logged-out and logged-in root access and the unauthenticated protected-route redirect; leave the invitation acceptance route unchanged.
+
+### ✓ Step 3: Validate landing-page behavior and frontend checks
+The landing page passes frontend checks and its key navigation states are covered by tests.
+- Add `frontend/src/features/home/HomePage.test.tsx` coverage for auth-aware links/CTA, semantic content, and mobile-menu interaction using the existing Testing Library/Vitest setup.
+- Run `npm run lint`, `npm run build`, and `npm test` from `frontend/`, fixing any failures.
+- If the local stack is available, smoke-check `/` and a protected route; rebuild the frontend with `docker compose up --build -d` to include the new UI.
+
+### ✓ Step 4: Add the accessible hero slideshow
+The public homepage hero becomes a responsive four-scene carousel while preserving its existing auth-aware CTA.
+- Add a reusable `HeroCarousel` with typed beach, mountain, city, and countryside slide data and accessible inline SVG scenes.
+- Support three-second looping autoplay, cross-fades, hover/focus pause, dot and arrow controls, touch swipes, and reduced-motion behavior with cleaned-up timers.
+- Add focused tests for timed advance, pause, dot selection, reduced motion, and the unchanged logged-out/logged-in CTA destinations.
+- Run frontend lint, build, and tests; rebuild the Docker stack as requested and smoke-check the public landing page if the stack is available.
+
+### ✓ Step 5: Inspect location-sharing integration points
+Map existing backend and frontend conventions before choosing exact component and service boundaries.
+- Inspected trip membership checks and removal flows, authenticated principal access, validation/error responses, Redis configuration, OpenAPI conventions, and backend test patterns.
+- Inspected trip tab/navigation and routing, existing API/query hooks, map-related dependencies, and frontend testing/mocking conventions.
+- Recorded the integration points above; Leaflet packages must be added for the requested map.
+
+### ✓ Step 6: Implement authenticated Redis location endpoints
+Members can opt in, update, list, and stop sharing only within trips they belong to.
+- Add PUT/DELETE `/api/trips/{tripId}/locations/me` and GET `/api/trips/{tripId}/locations`, deriving the user only from the authenticated principal and reusing existing membership checks.
+- Validate coordinates; apply a per-user/per-trip five-second rate limit; store only the latest position with a five-minute TTL; avoid blocking Redis `KEYS` scans and coordinate logging.
+- Delete a member's trip location when their membership is removed; document all endpoints in OpenAPI and preserve existing security public-route rules.
+- Added service/controller tests for success, 403, 400, 429, delete, and trip-scoped active listing; the complete Maven suite passes.
+
+### ✓ Step 7: Implement the responsive Share location frontend
+Trip members can explicitly share their current position and see active sharers on an accessible map and list.
+- Add the tab and route using current trip navigation patterns, plus API functions and focused hooks for geolocation sharing and trip position polling.
+- Ask for permission only after opt-in; send updates every 20 seconds, stop sharing and call DELETE on manual opt-out, and poll every ten seconds only while the location tab is visible.
+- Add an OpenStreetMap-backed Leaflet map with attribution, fit bounds, current-user highlighting, responsive text list, stale styling, friendly error/empty states, and HTTPS/privacy messaging.
+- Added frontend tests for off-by-default sharing, permission denial, polling start/stop, empty state, map/list rendering, 20-second sending, unmount cleanup, and trip-tab navigation using fake timers and mocked geolocation.
+
+### ✓ Step 8: Validate and rebuild the Docker stack
+Backend and frontend checks pass, and the Docker images include the location-sharing implementation.
+- Run `.\mvnw.cmd test` from `backend/`; run frontend lint, build, and all tests from `frontend/`, fixing failures.
+- Smoke-check the Compose services and location UI/endpoints if a two-user browser setup is available; otherwise state the unverified manual two-user check explicitly.
+- Rebuild using `docker compose up --build -d` from the repository root and report created/changed files and assumptions.
+
+### ✓ Step 9: Keep sharing active for up to five minutes
+Sharing stays active until its five-minute limit or the member manually stops it, without being stopped by a trip-tab switch or page visibility change.
+- Keep the geolocation watch and five-minute session timer outside the conditionally mounted location section; do not send DELETE just because the user changes trip tabs or the page becomes hidden/unloads.
+- Set a fixed five-minute Redis position TTL that updates cannot extend; clear any previous location at the start of a new explicit sharing session, preserve immediate deletion on manual stop and membership removal, and prevent client updates after the five-minute deadline.
+- Tests cover five-minute auto-stop, manual stop, hidden-page behavior, tab switches, late geolocation callbacks, fixed/non-sliding Redis expiry, and capping legacy TTLs. Frontend lint/build/all 33 tests and 16 focused backend tests pass; the full Maven suite and manual two-user browser check were not rerun for this change. Browsers may throttle background timers, but Redis expiry enforces the sharing limit if the page closes.
+
+### ✓ Step 10: Remove trip location sharing
+Remove the location-sharing feature and its feature-specific integration changes while preserving the public homepage, carousel, authentication, and all unrelated trip functionality.
+- Remove the Share location tab/section, frontend location API/hooks/tests, backend location package/tests, and Leaflet-only dependencies.
+- Undo location-only changes to `TripService` and `SecurityConfig`; retain any unrelated existing changes in those files.
+- Confirmed no Share location tab, frontend location API/hooks/components, backend location package, or Leaflet dependencies remain; preserved the homepage, carousel, authentication, and unrelated trip features.
+- Frontend lint, build, and all 19 tests pass. Backend compilation succeeded and five tests passed; the application-context test failed because MySQL rejected the configured root password.

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowDownLeft, ArrowUpRight, CircleDollarSign, Equal, Wallet } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { ArrowDownLeft, ArrowUpRight, CircleDollarSign, Wallet } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
@@ -96,6 +96,18 @@ function ExpenseForm({
     0,
   )
   const remaining = (totalMinor ?? 0) - allocatedMinor
+  useEffect(() => {
+    if (totalMinor === null || totalMinor <= 0 || selectedIds.length === 0) {
+      setShareValues({})
+      return
+    }
+    const result = splitEqually(totalMinor, selectedIds)
+    setShareValues(
+      Object.fromEntries(
+        Object.entries(result).map(([id, amount]) => [id, (amount / 100).toFixed(2)]),
+      ),
+    )
+  }, [selectedIds, totalMinor])
   const createExpense = useMutation({
     mutationFn: (input: ExpenseInput) => financeApi.createExpense(tripId, input),
     onSuccess: async () => {
@@ -127,16 +139,6 @@ function ExpenseForm({
         delete next[id]
         return next
       })
-  }
-
-  const splitEvenly = () => {
-    if (!totalMinor || selectedIds.length === 0) return
-    const result = splitEqually(totalMinor, selectedIds)
-    setShareValues(
-      Object.fromEntries(
-        Object.entries(result).map(([id, amount]) => [id, (amount / 100).toFixed(2)]),
-      ),
-    )
   }
 
   const submit = form.handleSubmit((values) => {
@@ -214,19 +216,7 @@ function ExpenseForm({
           />
         </div>
         <fieldset>
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <legend className="text-sm font-semibold">Member shares</legend>
-            <Button
-              type="button"
-              variant="secondary"
-              className="min-h-9 px-3 py-1.5"
-              onClick={splitEvenly}
-              disabled={!selectedIds.length || !totalMinor}
-            >
-              <Equal size={15} />
-              Split equally
-            </Button>
-          </div>
+          <legend className="mb-2 text-sm font-semibold">Member shares</legend>
           <div className="space-y-2">
             {members.map((member) => {
               const checked = selectedIds.includes(member.userId)

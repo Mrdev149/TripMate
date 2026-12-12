@@ -60,109 +60,112 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   const expired = searchParams.get('expired') === '1'
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-soft via-white to-sky-50 px-4 py-10">
-      <div className="w-full max-w-md">
-        <Link
-          to="/"
-          className="mb-6 flex items-center justify-center gap-2 text-xl font-bold text-ink"
-        >
-          <span className="grid h-10 w-10 place-items-center rounded-2xl bg-brand text-white">
-            <Compass size={21} />
-          </span>
-          TripMate
-        </Link>
-        <Card className="p-6 sm:p-8">
-          <div className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand">
-              {isRegister ? 'Start exploring' : 'Welcome back'}
-            </p>
-            <h1 className="mt-1 text-2xl font-bold text-ink">
-              {isRegister ? 'Create your account' : 'Sign in to TripMate'}
-            </h1>
-            <p className="mt-2 text-sm text-slate-500">
-              {isRegister
-                ? 'Plan the next great trip with your people.'
-                : 'Your shared plans are right where you left them.'}
-            </p>
-          </div>
-          {expired && (
-            <div role="status" className="mb-5 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
-              Your session expired. Sign in to return to the page you were viewing.
+    <div className="min-h-screen bg-gradient-to-br from-brand-soft via-white to-sky-50">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6">
+          <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg font-bold text-ink">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white">
+              <Compass aria-hidden="true" size={18} />
+            </span>
+            TripMate
+          </Link>
+        </div>
+      </header>
+      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md">
+          <Card className="p-6 sm:p-8">
+            <div className="mb-6">
+              <p className="text-sm font-semibold uppercase tracking-wide text-brand">
+                {isRegister ? 'Start exploring' : 'Welcome back'}
+              </p>
+              <h1 className="mt-1 text-2xl font-bold text-ink">
+                {isRegister ? 'Create your account' : 'Sign in to TripMate'}
+              </h1>
+              <p className="mt-2 text-sm text-slate-500">
+                {isRegister
+                  ? 'Plan the next great trip with your people.'
+                  : 'Your shared plans are right where you left them.'}
+              </p>
             </div>
-          )}
-          <form onSubmit={submitForm} className="space-y-4" noValidate>
-            {isRegister && (
-              <TextField
-                label="Full name"
-                autoComplete="name"
-                {...registerForm.register('fullName')}
-                error={registerForm.formState.errors.fullName?.message}
-              />
+            {expired && (
+              <div role="status" className="mb-5 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+                Your session expired. Sign in to return to the page you were viewing.
+              </div>
             )}
-            {isRegister ? (
-              <TextField
-                label="Email address"
-                type="email"
-                autoComplete="email"
-                {...registerForm.register('email')}
-                error={registerForm.formState.errors.email?.message}
-              />
-            ) : (
-              <TextField
-                label="Email address"
-                type="email"
-                autoComplete="email"
-                {...loginForm.register('email')}
-                error={loginForm.formState.errors.email?.message}
-              />
-            )}
-            {isRegister ? (
-              <TextField
-                label="Password"
-                type="password"
-                autoComplete="new-password"
-                {...registerForm.register('password')}
-                error={registerForm.formState.errors.password?.message}
-              />
-            ) : (
-              <TextField
-                label="Password"
-                type="password"
-                autoComplete="current-password"
-                {...loginForm.register('password')}
-                error={loginForm.formState.errors.password?.message}
-              />
-            )}
-            {isRegister ? (
-              <FieldError>{registerForm.formState.errors.root?.message}</FieldError>
-            ) : (
-              <FieldError>{loginForm.formState.errors.root?.message}</FieldError>
-            )}
-            <Button
-              type="submit"
-              className="w-full"
-              busy={
-                isRegister ? registerForm.formState.isSubmitting : loginForm.formState.isSubmitting
-              }
-            >
-              <Plane size={16} aria-hidden="true" />
-              {isRegister ? 'Create account' : 'Sign in'}
-            </Button>
-          </form>
-          <p className="mt-6 text-center text-sm text-slate-500">
-            {isRegister ? 'Already have an account?' : 'New to TripMate?'}{' '}
-            <Link
-              className="font-semibold text-brand hover:underline"
-              to={`/${isRegister ? 'login' : 'register'}?returnTo=${encodeURIComponent(returnTo)}`}
-            >
-              {isRegister ? 'Sign in' : 'Create an account'}
-            </Link>
+            <form onSubmit={submitForm} className="space-y-4" noValidate>
+              {isRegister && (
+                <TextField
+                  label="Full name"
+                  autoComplete="name"
+                  {...registerForm.register('fullName')}
+                  error={registerForm.formState.errors.fullName?.message}
+                />
+              )}
+              {isRegister ? (
+                <TextField
+                  label="Email address"
+                  type="email"
+                  autoComplete="email"
+                  {...registerForm.register('email')}
+                  error={registerForm.formState.errors.email?.message}
+                />
+              ) : (
+                <TextField
+                  label="Email address"
+                  type="email"
+                  autoComplete="email"
+                  {...loginForm.register('email')}
+                  error={loginForm.formState.errors.email?.message}
+                />
+              )}
+              {isRegister ? (
+                <TextField
+                  label="Password"
+                  type="password"
+                  autoComplete="new-password"
+                  {...registerForm.register('password')}
+                  error={registerForm.formState.errors.password?.message}
+                />
+              ) : (
+                <TextField
+                  label="Password"
+                  type="password"
+                  autoComplete="current-password"
+                  {...loginForm.register('password')}
+                  error={loginForm.formState.errors.password?.message}
+                />
+              )}
+              {isRegister ? (
+                <FieldError>{registerForm.formState.errors.root?.message}</FieldError>
+              ) : (
+                <FieldError>{loginForm.formState.errors.root?.message}</FieldError>
+              )}
+              <Button
+                type="submit"
+                className="w-full"
+                busy={
+                  isRegister ? registerForm.formState.isSubmitting : loginForm.formState.isSubmitting
+                }
+              >
+                <Plane size={16} aria-hidden="true" />
+                {isRegister ? 'Create account' : 'Sign in'}
+              </Button>
+            </form>
+            <p className="mt-6 text-center text-sm text-slate-500">
+              {isRegister ? 'Already have an account?' : 'New to TripMate?'}{' '}
+              <Link
+                className="font-semibold text-brand hover:underline"
+                to={`/${isRegister ? 'login' : 'register'}?returnTo=${encodeURIComponent(returnTo)}`}
+              >
+                {isRegister ? 'Sign in' : 'Create an account'}
+              </Link>
+            </p>
+          </Card>
+          <p className="mt-5 text-center text-xs text-slate-400">
+            Thoughtful trips start with a shared plan.
           </p>
-        </Card>
-        <p className="mt-5 text-center text-xs text-slate-400">
-          Thoughtful trips start with a shared plan.
-        </p>
-      </div>
-    </main>
+        </div>
+      </main>
+    </div>
   )
 }
