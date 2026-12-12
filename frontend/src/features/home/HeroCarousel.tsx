@@ -26,34 +26,37 @@ interface HeroSlideData {
 
 const slides: readonly HeroSlideData[] = [
   {
-    title: 'Plan the trip.',
-    accentTitle: 'Keep the good parts.',
+    title: 'TripMate makes it easy.',
+    accentTitle: 'Better trips, together.',
     subtitle:
-      'Plan together, split expenses fairly, and keep every detail in one place—from the first idea to the journey home.',
+      'Bring your people and plans together, keeping every trip detail in one place from the first idea to the journey home.',
     altText: 'A tropical night skyline with a glowing moon, twinkling stars, silhouetted palms, and a warm lantern.',
     themeStyle: heroThemeStyles[0],
     illustration: 'city',
   },
   {
-    title: 'Explore every street.',
-    accentTitle: 'Find your own rhythm.',
-    subtitle: 'Keep your shared itinerary close, from the must-see sights to the little hidden gems.',
+    title: 'Keep costs clear.',
+    accentTitle: 'Split with confidence.',
+    subtitle:
+      'Track shared expenses, see who owes what, and split costs fairly so everyone can focus on the trip.',
     altText: 'A tropical beach at sunrise with turquoise waves, golden sand, palms, and a striped umbrella.',
     themeStyle: heroThemeStyles[1],
     illustration: 'beach',
   },
   {
-    title: 'Chase the view.',
-    accentTitle: 'Find your next favorite.',
-    subtitle: 'Make room for mountain trails, snowy peaks, and the stories your friends will retell.',
+    title: 'A plan for every day.',
+    accentTitle: 'Room for detours.',
+    subtitle:
+      'Build a shared itinerary with times, places, and notes, so everyone knows what’s next and can enjoy the day.',
     altText: 'Layered teal mountains with pink-tinted snowy peaks, pine trees, and a yellow sun.',
     themeStyle: heroThemeStyles[2],
     illustration: 'mountains',
   },
   {
-    title: 'Take the long way.',
-    accentTitle: 'Make it worth the miles.',
-    subtitle: 'Map out a road trip with friends and split the shared costs fairly along the way.',
+    title: 'Bring everyone along.',
+    accentTitle: 'One trip, all together.',
+    subtitle:
+      'Invite friends by email to join your trip, share ideas, and keep everyone connected from the first plan to the last stop.',
     altText: 'A winding road through a lush tropical island with bright leaves, flowers, and a colorful bird.',
     themeStyle: heroThemeStyles[3],
     illustration: 'countryside',

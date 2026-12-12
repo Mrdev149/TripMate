@@ -132,14 +132,14 @@ describe('hero carousel', () => {
     renderCarousel()
 
     advance(2000)
-    fireEvent.click(screen.getByRole('button', { name: /Go to slide 3: Chase the view/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Go to slide 3: A plan for every day/ }))
     expect(screen.getByRole('group', { name: /3 of 4/i })).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: /Go to slide 3: Chase the view/ }),
+      screen.getByRole('button', { name: /Go to slide 3: A plan for every day/ }),
     ).toHaveAttribute('aria-pressed', 'true')
 
     advance(2000)
-    fireEvent.click(screen.getByRole('button', { name: /Go to slide 3: Chase the view/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Go to slide 3: A plan for every day/ }))
     advance(2999)
     expect(screen.getByRole('group', { name: /3 of 4/i })).toBeInTheDocument()
     advance(1)
@@ -175,17 +175,17 @@ describe('hero carousel', () => {
       }),
     ).toBeInTheDocument()
     expect(
-      within(carousel).getByRole('heading', { name: 'Plan the trip. Keep the good parts.' }),
+      within(carousel).getByRole('heading', { name: 'TripMate makes it easy. Better trips, together.' }),
     ).toBeInTheDocument()
-    expect(within(carousel).getByText(/plan together, split expenses fairly/i)).toBeInTheDocument()
+    expect(within(carousel).getByText(/bring your people and plans together/i)).toBeInTheDocument()
 
     fireEvent.click(within(carousel).getByRole('button', { name: /Go to slide 2:/ }))
     expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#fff09a')
     expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#075e61')
     expect(
-      within(carousel).getByRole('heading', { name: 'Explore every street. Find your own rhythm.' }),
+      within(carousel).getByRole('heading', { name: 'Keep costs clear. Split with confidence.' }),
     ).toBeInTheDocument()
-    expect(within(carousel).getByText(/keep your shared itinerary close/i)).toBeInTheDocument()
+    expect(within(carousel).getByText(/track shared expenses/i)).toBeInTheDocument()
     expect(
       within(carousel).getByRole('img', {
         name: /tropical beach at sunrise with turquoise waves/i,
@@ -198,10 +198,18 @@ describe('hero carousel', () => {
     expect(
       within(carousel).getByRole('img', { name: /layered teal mountains/i }),
     ).toBeInTheDocument()
+    expect(
+      within(carousel).getByRole('heading', { name: 'A plan for every day. Room for detours.' }),
+    ).toBeInTheDocument()
+    expect(within(carousel).getByText(/build a shared itinerary/i)).toBeInTheDocument()
 
     fireEvent.click(within(carousel).getByRole('button', { name: /Go to slide 4:/ }))
     expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#d5ef6d')
     expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#155d42')
+    expect(
+      within(carousel).getByRole('heading', { name: 'Bring everyone along. One trip, all together.' }),
+    ).toBeInTheDocument()
+    expect(within(carousel).getByText(/invite friends by email/i)).toBeInTheDocument()
   })
 
   it('uses the Inter fallback font for each hero quote without changing its size', () => {
@@ -209,10 +217,10 @@ describe('hero carousel', () => {
 
     const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
     const headlines = [
-      'Plan the trip. Keep the good parts.',
-      'Explore every street. Find your own rhythm.',
-      'Chase the view. Find your next favorite.',
-      'Take the long way. Make it worth the miles.',
+      'TripMate makes it easy. Better trips, together.',
+      'Keep costs clear. Split with confidence.',
+      'A plan for every day. Room for detours.',
+      'Bring everyone along. One trip, all together.',
     ]
 
     headlines.forEach((headline, index) => {
