@@ -1,5 +1,9 @@
 # TripMate
 
+**Deployed app:** [https://tripmate-web-trdf.onrender.com/](https://tripmate-web-trdf.onrender.com/)
+
+Please be patient: the server may take 30 to 60 seconds to start.
+
 TripMate is a collaborative trip-planning application. The repository contains a Spring Boot REST API and a React web client, with Docker Compose configuration for running the full stack and PostgreSQL. Neon PostgreSQL is used for the free Render deployment.
 
 ## Repository layout
