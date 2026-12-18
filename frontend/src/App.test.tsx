@@ -37,7 +37,7 @@ describe('application routes', () => {
   it('keeps the root route public and offers login and registration to logged-out visitors', () => {
     renderAtPath('/')
 
-    expect(screen.getByRole('heading', { name: /TripMate makes it easy/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Bring everyone along/i })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Log in' })).toHaveLength(2)
     expect(screen.getAllByRole('button', { name: 'Sign up' })).toHaveLength(2)
     expect(window.location.pathname).toBe('/')
@@ -63,7 +63,7 @@ describe('application routes', () => {
     fireEvent.click(signOutButtons[0])
 
     expect(window.location.pathname).toBe('/')
-    expect(await screen.findByRole('heading', { name: /TripMate makes it easy/i })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument()
   })
 
   it('redirects logged-out visitors from protected trips to login', async () => {

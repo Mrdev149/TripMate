@@ -20,19 +20,21 @@ interface HeroSlideData {
   accentTitle: string
   subtitle: string
   altText: string
+  themeIndex: number
   themeStyle: HeroThemeStyle
   illustration: HeroIllustration
 }
 
 const slides: readonly HeroSlideData[] = [
   {
-    title: 'TripMate makes it easy.',
-    accentTitle: 'Better trips, together.',
+    title: 'Bring everyone along.',
+    accentTitle: 'One trip, all together.',
     subtitle:
-      'Bring your people and plans together, keeping every trip detail in one place from the first idea to the journey home.',
-    altText: 'A tropical night skyline with a glowing moon, twinkling stars, silhouetted palms, and a warm lantern.',
-    themeStyle: heroThemeStyles[0],
-    illustration: 'city',
+      'Invite friends by email to join your trip, share ideas, and keep everyone connected from the first plan to the last stop.',
+    altText: 'A winding road through a lush tropical island with bright leaves, flowers, and a colorful bird.',
+    themeIndex: 3,
+    themeStyle: heroThemeStyles[3],
+    illustration: 'countryside',
   },
   {
     title: 'Keep costs clear.',
@@ -40,8 +42,19 @@ const slides: readonly HeroSlideData[] = [
     subtitle:
       'Track shared expenses, see who owes what, and split costs fairly so everyone can focus on the trip.',
     altText: 'A tropical beach at sunrise with turquoise waves, golden sand, palms, and a striped umbrella.',
+    themeIndex: 1,
     themeStyle: heroThemeStyles[1],
     illustration: 'beach',
+  },
+  {
+    title: 'TripMate makes it easy.',
+    accentTitle: 'Better trips, together.',
+    subtitle:
+      'Bring your people and plans together, keeping every trip detail in one place from the first idea to the journey home.',
+    altText: 'A tropical night skyline with a glowing moon, twinkling stars, silhouetted palms, and a warm lantern.',
+    themeIndex: 0,
+    themeStyle: heroThemeStyles[0],
+    illustration: 'city',
   },
   {
     title: 'A plan for every day.',
@@ -49,17 +62,9 @@ const slides: readonly HeroSlideData[] = [
     subtitle:
       'Build a shared itinerary with times, places, and notes, so everyone knows what’s next and can enjoy the day.',
     altText: 'Layered teal mountains with pink-tinted snowy peaks, pine trees, and a yellow sun.',
+    themeIndex: 2,
     themeStyle: heroThemeStyles[2],
     illustration: 'mountains',
-  },
-  {
-    title: 'Bring everyone along.',
-    accentTitle: 'One trip, all together.',
-    subtitle:
-      'Invite friends by email to join your trip, share ideas, and keep everyone connected from the first plan to the last stop.',
-    altText: 'A winding road through a lush tropical island with bright leaves, flowers, and a colorful bird.',
-    themeStyle: heroThemeStyles[3],
-    illustration: 'countryside',
   },
 ]
 
@@ -358,13 +363,14 @@ export function HeroCarousel({
   onCloseAuth,
   onCtaClick,
 }: HeroCarouselProps) {
-  const { activeThemeIndex: activeIndex, setActiveThemeIndex: setActiveIndex } = useAppTheme()
+  const { activeThemeIndex, setActiveThemeIndex } = useAppTheme()
   const [autoplayReset, setAutoplayReset] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
   const [hasFocus, setHasFocus] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion)
   const touchStartX = useRef<number | null>(null)
   const isPaused = authMode !== 'idle' || isHovered || hasFocus || reducedMotion
+  const activeIndex = slides.findIndex((slide) => slide.themeIndex === activeThemeIndex)
   const activeSlide = slides[activeIndex]
 
   useEffect(() => {
@@ -381,14 +387,17 @@ export function HeroCarousel({
     if (isPaused) return
 
     const intervalId = window.setInterval(() => {
-      setActiveIndex((index) => (index + 1) % slides.length)
+      setActiveThemeIndex((themeIndex) => {
+        const currentIndex = slides.findIndex((slide) => slide.themeIndex === themeIndex)
+        return slides[(currentIndex + 1) % slides.length].themeIndex
+      })
     }, 3000)
 
     return () => window.clearInterval(intervalId)
-  }, [activeIndex, autoplayReset, isPaused, setActiveIndex])
+  }, [activeIndex, autoplayReset, isPaused, setActiveThemeIndex])
 
   const goToSlide = (index: number) => {
-    setActiveIndex((index + slides.length) % slides.length)
+    setActiveThemeIndex(slides[(index + slides.length) % slides.length].themeIndex)
     setAutoplayReset((reset) => reset + 1)
   }
 

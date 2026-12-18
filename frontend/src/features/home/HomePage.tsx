@@ -82,8 +82,8 @@ function HomeNavigation({
           <span
             className="home-theme-transition grid h-9 w-9 place-items-center rounded-xl"
             style={{
-              backgroundColor: 'var(--hero-accent)',
-              color: 'var(--hero-button-text)',
+              backgroundColor: 'transparent',
+              color: 'var(--hero-nav-foreground)',
             }}
           >
             <Compass aria-hidden="true" size={18} />
@@ -113,7 +113,7 @@ function HomeNavigation({
                     aria-hidden={authMode !== 'idle' || !showAuthActions}
                     tabIndex={authMode === 'idle' && showAuthActions ? 0 : -1}
                     className={`home-auth-action rounded-xl px-4 py-2 text-sm font-semibold transition hover:bg-slate-100${authMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
-                    style={{ color: 'var(--hero-accent)' }}
+                    style={{ color: 'var(--hero-nav-foreground)' }}
                   >
                     Log in
                   </button>
@@ -140,7 +140,8 @@ function HomeNavigation({
               aria-expanded={menuOpen}
               aria-controls="home-mobile-navigation"
               onClick={() => setMenuOpen((open) => !open)}
-              className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 transition hover:bg-slate-100 md:hidden"
+              className="grid h-10 w-10 place-items-center rounded-xl transition hover:bg-slate-100 md:hidden"
+              style={{ color: 'var(--hero-nav-foreground)' }}
             >
               {menuOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
             </button>
@@ -159,7 +160,7 @@ function HomeNavigation({
               to="/trips"
               onClick={closeMenu}
               className="home-theme-link home-theme-transition rounded-lg px-3 py-2 text-sm font-semibold"
-              style={{ color: 'var(--hero-nav-accent)' }}
+              style={{ color: 'var(--hero-nav-foreground)' }}
             >
               Go to dashboard
             </Link>
@@ -174,7 +175,7 @@ function HomeNavigation({
                 aria-hidden={authMode !== 'idle' || !showAuthActions}
                 tabIndex={authMode === 'idle' && showAuthActions ? 0 : -1}
                 className={`home-auth-action rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-slate-100${authMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
-                style={{ color: 'var(--hero-accent)' }}
+                style={{ color: 'var(--hero-nav-foreground)' }}
               >
                 Log in
               </button>
@@ -187,7 +188,7 @@ function HomeNavigation({
                 aria-hidden={authMode !== 'idle' || !showAuthActions}
                 tabIndex={authMode === 'idle' && showAuthActions ? 0 : -1}
                 className={`home-theme-link home-theme-transition home-auth-action rounded-lg px-3 py-2 text-left text-sm font-semibold${authMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
-                style={{ color: 'var(--hero-accent)' }}
+                style={{ color: 'var(--hero-nav-foreground)' }}
               >
                 Sign up
               </button>

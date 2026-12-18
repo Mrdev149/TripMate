@@ -40,7 +40,7 @@ describe('home page', () => {
   it('shows public registration actions and semantic travel content when logged out', () => {
     renderHome()
 
-    expect(screen.getByRole('heading', { name: /TripMate makes it easy/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Bring everyone along/i })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Log in' })).toHaveLength(2)
     expect(screen.getAllByRole('button', { name: 'Sign up' })).toHaveLength(2)
     expect(screen.getByRole('button', { name: 'Get started' })).toBeInTheDocument()
@@ -51,7 +51,7 @@ describe('home page', () => {
     expect(
       screen.getByRole('region', { name: 'Everything for the trip, all together' }),
     ).toHaveClass('pt-20', 'sm:pt-24')
-    expect(screen.getByRole('img')).toHaveAccessibleName(/tropical night skyline/i)
+    expect(screen.getByRole('img')).toHaveAccessibleName(/winding road through a lush tropical island/i)
     expect(screen.getByRole('heading', { name: 'Shape each day' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Keep costs clear' })).toBeInTheDocument()
     expect(screen.getByText(/the best part of the journey is having everyone on the same page/i)).toBeInTheDocument()
@@ -116,7 +116,7 @@ describe('home page', () => {
     expect(screen.queryByRole('button', { name: 'Sign up' })).not.toBeInTheDocument()
   })
 
-  it('themes the brand, navbar action, and closing call to action while keeping the footer unchanged', () => {
+  it('matches the navbar colors to each slide while keeping the footer unchanged', () => {
     renderHome()
 
     const page = document.querySelector<HTMLElement>('[data-app-theme]')
@@ -124,19 +124,23 @@ describe('home page', () => {
     const logo = screen.getByRole('link', { name: 'TripMate' })
     const signup = screen.getAllByRole('button', { name: 'Sign up' })[0]
     const loginButtons = screen.getAllByRole('button', { name: 'Log in' })
+    const mobileMenuToggle = screen.getByRole('button', { name: 'Open menu' })
+    const logoMark = logo.querySelector('span')
     const closing = screen.getByRole('heading', { name: 'Your next great trip starts here.' }).parentElement
     const closingAction = screen.getByRole('button', { name: 'Sign up for TripMate' })
     const footer = screen.getByRole('contentinfo')
 
-    expect(page).toHaveAttribute('data-app-theme', 'city')
-    expect(page?.style.getPropertyValue('--hero-accent')).toBe('#ffd166')
-    expect(page?.style.getPropertyValue('--hero-nav-foreground')).toBe('#ffd166')
-    expect(page?.style.getPropertyValue('--hero-cta-start')).toBe('#211f4c')
+    expect(page).toHaveAttribute('data-app-theme', 'countryside')
+    expect(page?.style.getPropertyValue('--hero-accent')).toBe('#155d42')
+    expect(page?.style.getPropertyValue('--hero-nav-foreground')).toBe('#155d42')
+    expect(page?.style.getPropertyValue('--hero-cta-start')).toBe('#a8e9a5')
     expect(navigation).toHaveClass('home-theme-navigation', 'sticky', '-mb-16', 'border-b-0')
     expect(navigation).not.toHaveClass('app-theme-header')
     expect(logo).toHaveStyle({ color: 'var(--hero-nav-foreground)' })
+    expect(logoMark).toHaveStyle({ color: 'var(--hero-nav-foreground)' })
+    expect(mobileMenuToggle).toHaveStyle({ color: 'var(--hero-nav-foreground)' })
     expect(loginButtons.length).toBeGreaterThan(0)
-    expect(loginButtons.every((button) => button.style.color === 'var(--hero-accent)')).toBe(true)
+    expect(loginButtons.every((button) => button.style.color === 'var(--hero-nav-foreground)')).toBe(true)
     expect(signup).toHaveStyle({
       backgroundColor: 'var(--hero-accent)',
       color: 'var(--hero-button-text)',
@@ -155,11 +159,21 @@ describe('home page', () => {
 
     expect(page).toHaveAttribute('data-app-theme', 'beach')
     expect(page?.style.getPropertyValue('--hero-accent')).toBe('#075e61')
-    expect(page?.style.getPropertyValue('--hero-nav-foreground')).toBe('#17373d')
+    expect(page?.style.getPropertyValue('--hero-nav-foreground')).toBe('#075e61')
     expect(page?.style.getPropertyValue('--hero-cta-start')).toBe('#b7f1de')
     expect(closing).toHaveStyle({ color: 'var(--hero-cta-foreground)' })
     expect(footer).toHaveClass('bg-white', 'text-slate-500')
     expect(signup).toHaveStyle({ backgroundColor: 'var(--hero-accent)' })
+
+    fireEvent.click(screen.getByRole('button', { name: /Go to slide 3:/ }))
+
+    expect(page).toHaveAttribute('data-app-theme', 'city')
+    expect(page?.style.getPropertyValue('--hero-nav-foreground')).toBe('#ffd166')
+
+    fireEvent.click(screen.getByRole('button', { name: /Go to slide 4:/ }))
+
+    expect(page).toHaveAttribute('data-app-theme', 'mountains')
+    expect(page?.style.getPropertyValue('--hero-nav-foreground')).toBe('#14594f')
   })
 
   it('waits for session validation before showing auth actions', () => {

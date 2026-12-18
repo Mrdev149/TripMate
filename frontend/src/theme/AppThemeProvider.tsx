@@ -11,9 +11,9 @@ function prefersReducedMotion() {
 }
 
 export function AppThemeProvider({ children }: { children: ReactNode }) {
-  const [activeThemeIndex, setActiveThemeIndex] = useState(0)
-  const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion)
   const { pathname } = useLocation()
+  const [activeThemeIndex, setActiveThemeIndex] = useState(() => (pathname === '/' ? 3 : 0))
+  const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion)
   const activeThemeStyle = heroThemeStyles[activeThemeIndex] ?? heroThemeStyles[0]
   const contextValue = useMemo(
     () => ({ activeThemeIndex, setActiveThemeIndex }),

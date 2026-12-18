@@ -73,7 +73,7 @@ describe('application theme provider', () => {
     expect(document.querySelector('[data-app-theme-artwork]')).not.toBeInTheDocument()
     advance(6000)
 
-    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'city')
+    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'countryside')
   })
 
   it.each(['/login', '/register'])('keeps the active theme stable on %s', (path) => {
