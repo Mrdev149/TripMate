@@ -1,4 +1,4 @@
-import { Bell, Compass, LogOut, Settings, Shield, X } from 'lucide-react'
+import { Bell, LogOut, Settings, Shield, X } from 'lucide-react'
 import { startTransition, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -8,11 +8,11 @@ import { formatDateTime } from '../lib/dates'
 import { parseApiError } from '../lib/parseApiError'
 import { Button } from './ui'
 import { toast } from 'sonner'
+import { HomeNavigation } from '../features/home/HomePage'
 
 export function AppLayout() {
   const { user, logout } = useAuth()
   const [notificationsOpen, setNotificationsOpen] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const queryClient = useQueryClient()
   const navigate = useNavigate()
   const notifications = useQuery({
@@ -28,7 +28,6 @@ export function AppLayout() {
   })
   const unreadCount = notifications.data?.filter((item) => !item.read).length ?? 0
   const closeMenus = () => {
-    setMobileMenuOpen(false)
     setNotificationsOpen(false)
   }
   const handleLogout = () => {
@@ -41,34 +40,36 @@ export function AppLayout() {
     toast.success('You are signed out.')
   }
   const navClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-2 text-sm font-medium transition ${isActive ? 'bg-brand-soft text-brand' : 'text-slate-600 hover:bg-slate-100'}`
+    `rounded-lg px-3 py-2 text-sm font-medium transition ${isActive ? 'bg-slate-100' : 'hover:bg-slate-100'}`
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      <header className="app-theme-header sticky top-0 z-30 border-b backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link
-            to="/"
-            className="flex shrink-0 items-center gap-2 font-bold text-ink"
-            onClick={closeMenus}
-          >
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white">
-              <Compass size={18} />
-            </span>
-            <span className="brand-logo">TripMate</span>
-          </Link>
-          <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
-            <NavLink to="/trips" className={navClass}>
+      <HomeNavigation
+        appNavigation={(closeMenu) => (
+          <>
+            <NavLink
+              to="/trips"
+              onClick={closeMenu}
+              className={navClass}
+              style={{ color: 'var(--hero-nav-foreground)' }}
+            >
               My trips
             </NavLink>
             {user?.role === 'ADMIN' && (
-              <NavLink to="/admin/users" className={navClass}>
+              <NavLink
+                to="/admin/users"
+                onClick={closeMenu}
+                className={navClass}
+                style={{ color: 'var(--hero-nav-foreground)' }}
+              >
                 <Shield size={15} className="mr-1 inline" />
                 Admin
               </NavLink>
             )}
-          </nav>
-          <div className="flex items-center gap-2">
+          </>
+        )}
+        appActions={
+          <>
             <div className="relative">
               <button
                 aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ''}`}
@@ -156,7 +157,7 @@ export function AppLayout() {
                 </div>
               )}
             </div>
-            <div className="hidden text-right sm:block">
+            <div className="hidden text-right xl:block">
               <p className="max-w-40 truncate text-sm font-semibold">{user?.fullName}</p>
               <p className="text-xs text-slate-500">
                 {user?.role === 'ADMIN' ? 'Administrator' : 'Trip planner'}
@@ -165,46 +166,30 @@ export function AppLayout() {
             <Link
               to="/settings"
               aria-label="Account settings"
+              onClick={closeMenus}
               className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100"
             >
               <Settings size={18} />
             </Link>
-            <Button variant="ghost" onClick={handleLogout} className="hidden px-3 sm:inline-flex">
+            <Button variant="ghost" onClick={handleLogout} className="hidden px-3 lg:inline-flex">
               <LogOut size={16} />
               Sign out
             </Button>
-            <button
-              className="grid h-10 w-10 place-items-center rounded-xl hover:bg-slate-100 md:hidden"
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen((open) => !open)}
-            >
-              {mobileMenuOpen ? <X size={20} /> : <span className="text-xl">☰</span>}
-            </button>
-          </div>
-        </div>
-        {mobileMenuOpen && (
-          <nav
-            aria-label="Mobile navigation"
-            className="app-theme-header border-t px-4 py-3 md:hidden"
+          </>
+        }
+        appMobileActions={(closeMenu) => (
+          <button
+            onClick={() => {
+              closeMenu()
+              handleLogout()
+            }}
+            className="rounded-lg px-3 py-2 text-left text-sm font-semibold"
+            style={{ color: 'var(--hero-nav-foreground)' }}
           >
-            <NavLink to="/trips" onClick={closeMenus} className={navClass}>
-              My trips
-            </NavLink>
-            {user?.role === 'ADMIN' && (
-              <NavLink to="/admin/users" onClick={closeMenus} className={navClass}>
-                Admin users
-              </NavLink>
-            )}
-            <button
-              onClick={handleLogout}
-              className="ml-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600"
-            >
-              Sign out
-            </button>
-          </nav>
+            Sign out
+          </button>
         )}
-      </header>
+      />
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
         <Outlet />
       </main>

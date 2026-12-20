@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Compass, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { invitationsApi } from '../../api/invitations'
 import { useAuth } from '../../auth/useAuth'
@@ -7,6 +7,7 @@ import { Button, Card, ErrorState, Spinner } from '../../components/ui'
 import { formatDateTime } from '../../lib/dates'
 import { parseApiError } from '../../lib/parseApiError'
 import { toast } from 'sonner'
+import { HomeNavigation } from '../home/HomePage'
 
 function errorStatus(error: unknown) {
   return typeof error === 'object' && error !== null && 'response' in error
@@ -161,19 +162,13 @@ export function InvitationPage() {
 
 function InvitationShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-canvas px-4 py-10">
-      <div className="w-full max-w-lg">
-        <Link
-          to="/"
-          className="mb-6 flex items-center justify-center gap-2 text-xl font-bold text-ink"
-        >
-          <span className="grid h-10 w-10 place-items-center rounded-2xl bg-brand text-white">
-            <Compass size={21} />
-          </span>
-          TripMate
-        </Link>
-        <Card className="p-6 sm:p-8">{children}</Card>
-      </div>
-    </main>
+    <>
+      <HomeNavigation authLinks />
+      <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-canvas px-4 py-10">
+        <div className="w-full max-w-lg">
+          <Card className="p-6 sm:p-8">{children}</Card>
+        </div>
+      </main>
+    </>
   )
 }

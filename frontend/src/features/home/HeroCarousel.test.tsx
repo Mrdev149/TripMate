@@ -87,6 +87,32 @@ describe('hero carousel', () => {
     expect(within(carousel).getByRole('group', { name: /1 of 4/i })).toBeInTheDocument()
   })
 
+  it('shows a photo that matches each slide theme', () => {
+    renderCarousel()
+
+    const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
+    const photo = () => within(carousel).getByRole('img')
+
+    expect(photo()).toHaveAttribute('src', '/images/hero/friendss.png')
+    expect(photo()).toHaveAttribute(
+      'alt',
+      'Friends sitting together with their arms around one another while enjoying a view.',
+    )
+
+    advance(3000)
+    expect(photo()).toHaveAttribute('src', '/images/hero/expenses.png')
+    expect(photo()).toHaveAttribute(
+      'alt',
+      'A calculator and tax papers being used to review expenses.',
+    )
+
+    advance(3000)
+    expect(photo()).toHaveAttribute('src', '/images/hero/traveler.png')
+
+    advance(3000)
+    expect(photo()).toHaveAttribute('src', '/images/hero/planning.png')
+  })
+
   it.each([
     ['login', 'Sign in to TripMate'],
     ['signup', 'Create your account'],
@@ -163,51 +189,58 @@ describe('hero carousel', () => {
     expect(screen.getByRole('group', { name: /3 of 4/i })).toBeInTheDocument()
   })
 
-  it('updates the tropical theme and illustration for each selected slide', () => {
+  it('keeps hero headlines green and supporting copy slate as slides change', () => {
     renderCarousel()
 
     const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
-    expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#d5ef6d')
-    expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#155d42')
+    const appRoot = carousel.closest<HTMLElement>('.app-theme-root')
+    const expectReferenceColors = () => {
+      expect(appRoot?.style.getPropertyValue('--hero-slide-heading')).toBe('#075e61')
+      expect(appRoot?.style.getPropertyValue('--hero-slide-accent')).toBe('#075e61')
+      expect(appRoot?.style.getPropertyValue('--hero-slide-supporting')).toBe('#475569')
+    }
+
+    expectReferenceColors()
     expect(
       within(carousel).getByRole('img', {
-        name: /winding road through a lush tropical island/i,
+        name: /friends sitting together with their arms around one another/i,
       }),
     ).toBeInTheDocument()
     expect(
-      within(carousel).getByRole('heading', { name: 'Bring everyone along. One trip, all together.' }),
+      within(carousel).getByRole('heading', {
+        name: 'Bring everyone along. One trip, all together.',
+      }),
     ).toBeInTheDocument()
     expect(within(carousel).getByText(/invite friends by email/i)).toBeInTheDocument()
 
     fireEvent.click(within(carousel).getByRole('button', { name: /Go to slide 2:/ }))
-    expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#fff09a')
-    expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#075e61')
+    expectReferenceColors()
     expect(
       within(carousel).getByRole('heading', { name: 'Keep costs clear. Split with confidence.' }),
     ).toBeInTheDocument()
     expect(within(carousel).getByText(/track shared expenses/i)).toBeInTheDocument()
     expect(
       within(carousel).getByRole('img', {
-        name: /tropical beach at sunrise with turquoise waves/i,
+        name: /calculator and tax papers/i,
       }),
     ).toBeInTheDocument()
 
     fireEvent.click(within(carousel).getByRole('button', { name: /Go to slide 3:/ }))
-    expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#171b50')
-    expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#ffd166')
+    expectReferenceColors()
     expect(
-      within(carousel).getByRole('img', { name: /tropical night skyline/i }),
+      within(carousel).getByRole('img', { name: /travel maps, a camera/i }),
     ).toBeInTheDocument()
     expect(
-      within(carousel).getByRole('heading', { name: 'TripMate makes it easy. Better trips, together.' }),
+      within(carousel).getByRole('heading', {
+        name: 'TripMate makes it easy. Better trips, together.',
+      }),
     ).toBeInTheDocument()
     expect(within(carousel).getByText(/bring your people and plans together/i)).toBeInTheDocument()
 
     fireEvent.click(within(carousel).getByRole('button', { name: /Go to slide 4:/ }))
-    expect(carousel.style.getPropertyValue('--hero-bg-start')).toBe('#ade5fa')
-    expect(carousel.style.getPropertyValue('--hero-accent')).toBe('#14594f')
+    expectReferenceColors()
     expect(
-      within(carousel).getByRole('img', { name: /layered teal mountains/i }),
+      within(carousel).getByRole('img', { name: /pen making notes in a notebook/i }),
     ).toBeInTheDocument()
     expect(
       within(carousel).getByRole('heading', { name: 'A plan for every day. Room for detours.' }),
@@ -229,15 +262,12 @@ describe('hero carousel', () => {
     headlines.forEach((headline, index) => {
       const heading = within(carousel).getByRole('heading', { name: headline })
 
-      expect(heading).toHaveClass(
-        'hero-carousel-heading',
-        'text-4xl',
-        'sm:text-5xl',
-        'lg:text-6xl',
-      )
+      expect(heading).toHaveClass('hero-carousel-heading', 'text-4xl', 'sm:text-5xl', 'lg:text-5xl')
 
       if (index < headlines.length - 1) {
-        fireEvent.click(within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }))
+        fireEvent.click(
+          within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }),
+        )
       }
     })
   })
@@ -254,47 +284,60 @@ describe('hero carousel', () => {
       expect(copy).toHaveClass('lg:-ml-8', 'xl:-ml-8', '2xl:-ml-24')
 
       if (index < 3) {
-        fireEvent.click(within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }))
+        fireEvent.click(
+          within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }),
+        )
       }
     }
   })
 
-  it('hides the visible theme labels and keeps the copy shifted left on desktop', () => {
+  it('shows a category label without unrelated theme names and keeps the copy shifted left', () => {
     renderCarousel()
 
     const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
     const copy = within(carousel)
       .getByRole('group', { name: /1 of 4/ })
       .querySelector('.hero-carousel-copy')
-    const themeNames = ['City breaks', 'Beach days', 'Mountain escapes', 'Open-road trips']
+    const categoryLabels = [
+      'Group Trip Planner',
+      'Expense Tracker',
+      'Group Travel Platform',
+      'Smart Itinerary Planner',
+    ]
 
     expect(copy).toHaveClass('lg:-ml-8', 'xl:-ml-8', '2xl:-ml-24')
+    expect(within(carousel).getByText(categoryLabels[0])).toBeInTheDocument()
 
-    themeNames.forEach((themeName, index) => {
-      expect(within(carousel).queryByText(themeName)).not.toBeInTheDocument()
+    categoryLabels.forEach((categoryLabel, index) => {
+      const categoryLabelElement = within(carousel).getByText(categoryLabel)
+      expect(categoryLabelElement).toHaveClass('brand-logo')
+      expect(categoryLabelElement.querySelector('svg')).not.toBeInTheDocument()
 
-      if (index < themeNames.length - 1) {
-        fireEvent.click(within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }))
+      if (index < categoryLabels.length - 1) {
+        fireEvent.click(
+          within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }),
+        )
       }
     })
   })
 
-  it('blends each illustration into its theme without a framed or opaque box', () => {
+  it('shows each theme photo in the shared rounded frame', () => {
     renderCarousel()
 
     const carousel = screen.getByRole('region', { name: 'Trip inspiration' })
 
     for (let index = 0; index < 4; index += 1) {
-      const illustration = within(carousel).getByRole('img')
-      const illustrationWrapper = illustration.parentElement
+      const photo = within(carousel).getByRole('img')
+      const photoWrapper = photo.parentElement
 
-      expect(illustration).not.toHaveClass('rounded-[1.8rem]')
-      expect(illustration?.querySelector('rect[width="640"][height="500"]')).not.toBeInTheDocument()
-      expect(illustrationWrapper?.className).not.toMatch(/border|shadow|rounded|p-1/)
-      expect(illustrationWrapper).not.toHaveAttribute('style')
+      expect(photo.tagName).toBe('IMG')
+      expect(photoWrapper).toHaveClass('hero-carousel-photo')
+      expect(photoWrapper).not.toHaveAttribute('style')
 
       if (index < 3) {
-        fireEvent.click(within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }))
+        fireEvent.click(
+          within(carousel).getByRole('button', { name: new RegExp(`Go to slide ${index + 2}:`) }),
+        )
       }
     }
   })

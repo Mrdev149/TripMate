@@ -8,6 +8,7 @@ import {
   WalletCards,
   X,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
@@ -23,7 +24,8 @@ const features = [
   {
     icon: <CalendarDays aria-hidden="true" size={21} />,
     title: 'Shape each day',
-    description: 'Build a shared itinerary with activities, times, places, and notes for every day.',
+    description:
+      'Build a shared itinerary with activities, times, places, and notes for every day.',
   },
   {
     icon: <WalletCards aria-hidden="true" size={21} />,
@@ -33,24 +35,36 @@ const features = [
   {
     icon: <FileText aria-hidden="true" size={21} />,
     title: 'Keep details together',
-    description: 'Store tickets, confirmations, and other trip documents where everyone can find them.',
+    description:
+      'Store tickets, confirmations, and other trip documents where everyone can find them.',
   },
 ]
 
 type HeroAuthMode = 'idle' | 'login' | 'signup'
 
-function HomeNavigation({
+export function HomeNavigation({
   authMode,
   onOpenAuth,
+  authLinks = false,
+  appNavigation,
+  appActions,
+  appMobileActions,
+  overlay = false,
 }: {
-  authMode: HeroAuthMode
-  onOpenAuth: (mode: Exclude<HeroAuthMode, 'idle'>, trigger: HTMLButtonElement) => void
+  authMode?: HeroAuthMode
+  onOpenAuth?: (mode: Exclude<HeroAuthMode, 'idle'>, trigger: HTMLButtonElement) => void
+  authLinks?: boolean
+  appNavigation?: (closeMenu: () => void) => ReactNode
+  appActions?: ReactNode
+  appMobileActions?: (closeMenu: () => void) => ReactNode
+  overlay?: boolean
 }) {
   const { user, loading } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
   const [showAuthActions, setShowAuthActions] = useState(true)
   const mobileAuthTrigger = useRef<HTMLButtonElement | null>(null)
-  const authOpen = authMode !== 'idle'
+  const activeAuthMode = authMode ?? 'idle'
+  const authOpen = activeAuthMode !== 'idle'
   const closeMenu = () => setMenuOpen(false)
 
   useEffect(() => {
@@ -71,58 +85,93 @@ function HomeNavigation({
   }, [authOpen])
 
   return (
-    <header className="home-theme-navigation sticky top-0 z-30 -mb-16 border-b-0">
+    <header
+      className={`home-theme-navigation sticky top-0 z-30 border-b-0${overlay ? ' -mb-16' : ''}`}
+    >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           to="/"
-          className="home-theme-transition flex shrink-0 items-center gap-2 rounded-lg font-bold"
+          className="home-navigation-brand home-theme-transition flex shrink-0 items-center gap-2 rounded-lg font-bold"
           style={{ color: 'var(--hero-nav-foreground)' }}
           onClick={closeMenu}
         >
           <span
-            className="home-theme-transition grid h-9 w-9 place-items-center rounded-xl"
+            className="home-navigation-brand-mark home-theme-transition grid h-9 w-9 place-items-center rounded-xl"
             style={{
               backgroundColor: 'transparent',
               color: 'var(--hero-nav-foreground)',
             }}
           >
-            <Compass aria-hidden="true" size={18} />
+            <Compass aria-hidden="true" size={22} />
           </span>
           <span className="brand-logo">TripMate</span>
         </Link>
 
         {!loading && (
           <>
-            <nav aria-label="Main navigation" className="hidden items-center gap-3 md:flex">
+            <nav
+              aria-label="Main navigation"
+              className="home-navigation-actions hidden items-center gap-3 md:flex"
+            >
+              <Link
+                to="/about"
+                className="home-navigation-link home-theme-transition rounded-xl px-4 py-2 text-sm font-semibold hover:bg-slate-100"
+                style={{ color: 'var(--hero-nav-foreground)' }}
+              >
+                About us
+              </Link>
+              {appNavigation?.(closeMenu)}
               {user ? (
-                <Link
-                  to="/trips"
-                  className="home-theme-button home-theme-transition inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold"
-                  style={{
-                    backgroundColor: 'var(--hero-accent)',
-                    color: 'var(--hero-button-text)',
-                  }}
-                >
-                  Go to dashboard <ArrowRight aria-hidden="true" size={16} />
-                </Link>
+                appNavigation ? null : (
+                  <Link
+                    to="/trips"
+                    className="home-theme-button home-theme-transition inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold"
+                    style={{
+                      backgroundColor: 'var(--hero-accent)',
+                      color: 'var(--hero-button-text)',
+                    }}
+                  >
+                    Go to dashboard <ArrowRight aria-hidden="true" size={16} />
+                  </Link>
+                )
+              ) : authLinks ? (
+                <>
+                  <Link
+                    to="/login"
+                    className="rounded-xl px-4 py-2 text-sm font-semibold transition hover:bg-slate-100"
+                    style={{ color: 'var(--hero-nav-foreground)' }}
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="home-theme-button home-theme-transition inline-flex min-h-10 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold"
+                    style={{
+                      backgroundColor: 'var(--hero-accent)',
+                      color: 'var(--hero-button-text)',
+                    }}
+                  >
+                    Sign up
+                  </Link>
+                </>
               ) : (
                 <>
                   <button
                     type="button"
-                    onClick={(event) => onOpenAuth('login', event.currentTarget)}
-                    aria-hidden={authMode !== 'idle' || !showAuthActions}
-                    tabIndex={authMode === 'idle' && showAuthActions ? 0 : -1}
-                    className={`home-auth-action rounded-xl px-4 py-2 text-sm font-semibold transition hover:bg-slate-100${authMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
+                    onClick={(event) => onOpenAuth?.('login', event.currentTarget)}
+                    aria-hidden={activeAuthMode !== 'idle' || !showAuthActions}
+                    tabIndex={activeAuthMode === 'idle' && showAuthActions ? 0 : -1}
+                    className={`home-auth-action rounded-xl px-4 py-2 text-sm font-semibold transition hover:bg-slate-100${activeAuthMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
                     style={{ color: 'var(--hero-nav-foreground)' }}
                   >
                     Log in
                   </button>
                   <button
                     type="button"
-                    onClick={(event) => onOpenAuth('signup', event.currentTarget)}
-                    aria-hidden={authMode !== 'idle' || !showAuthActions}
-                    tabIndex={authMode === 'idle' && showAuthActions ? 0 : -1}
-                    className={`home-theme-button home-theme-transition home-auth-action inline-flex min-h-10 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold${authMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
+                    onClick={(event) => onOpenAuth?.('signup', event.currentTarget)}
+                    aria-hidden={activeAuthMode !== 'idle' || !showAuthActions}
+                    tabIndex={activeAuthMode === 'idle' && showAuthActions ? 0 : -1}
+                    className={`home-theme-button home-theme-transition home-auth-action inline-flex min-h-10 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold${activeAuthMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
                     style={{
                       backgroundColor: 'var(--hero-accent)',
                       color: 'var(--hero-button-text)',
@@ -134,6 +183,8 @@ function HomeNavigation({
               )}
             </nav>
 
+            {appActions && <div className="flex items-center gap-2">{appActions}</div>}
+
             <button
               type="button"
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -143,7 +194,11 @@ function HomeNavigation({
               className="grid h-10 w-10 place-items-center rounded-xl transition hover:bg-slate-100 md:hidden"
               style={{ color: 'var(--hero-nav-foreground)' }}
             >
-              {menuOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
+              {menuOpen ? (
+                <X aria-hidden="true" size={20} />
+              ) : (
+                <Menu aria-hidden="true" size={20} />
+              )}
             </button>
           </>
         )}
@@ -153,28 +208,58 @@ function HomeNavigation({
         <nav
           id="home-mobile-navigation"
           aria-label="Mobile navigation"
-          className={`app-theme-header ${menuOpen ? 'flex' : 'hidden'} flex-col gap-1 border-t px-4 py-3 md:hidden`}
+          className={`app-theme-header home-navigation-mobile ${menuOpen ? 'flex' : 'hidden'} flex-col gap-1 border-t px-4 py-3 md:hidden`}
         >
+          <Link
+            to="/about"
+            onClick={closeMenu}
+            className="home-navigation-link home-theme-transition rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-slate-100"
+            style={{ color: 'var(--hero-nav-foreground)' }}
+          >
+            About us
+          </Link>
+          {appNavigation?.(closeMenu)}
           {user ? (
-            <Link
-              to="/trips"
-              onClick={closeMenu}
-              className="home-theme-link home-theme-transition rounded-lg px-3 py-2 text-sm font-semibold"
-              style={{ color: 'var(--hero-nav-foreground)' }}
-            >
-              Go to dashboard
-            </Link>
+            appNavigation ? null : (
+              <Link
+                to="/trips"
+                onClick={closeMenu}
+                className="home-theme-link home-theme-transition rounded-lg px-3 py-2 text-sm font-semibold"
+                style={{ color: 'var(--hero-nav-foreground)' }}
+              >
+                Go to dashboard
+              </Link>
+            )
+          ) : authLinks ? (
+            <>
+              <Link
+                to="/login"
+                onClick={closeMenu}
+                className="rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-slate-100"
+                style={{ color: 'var(--hero-nav-foreground)' }}
+              >
+                Log in
+              </Link>
+              <Link
+                to="/register"
+                onClick={closeMenu}
+                className="home-theme-link home-theme-transition rounded-lg px-3 py-2 text-left text-sm font-semibold"
+                style={{ color: 'var(--hero-nav-foreground)' }}
+              >
+                Sign up
+              </Link>
+            </>
           ) : (
             <>
               <button
                 type="button"
                 onClick={(event) => {
                   mobileAuthTrigger.current = event.currentTarget
-                  onOpenAuth('login', event.currentTarget)
+                  onOpenAuth?.('login', event.currentTarget)
                 }}
-                aria-hidden={authMode !== 'idle' || !showAuthActions}
-                tabIndex={authMode === 'idle' && showAuthActions ? 0 : -1}
-                className={`home-auth-action rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-slate-100${authMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
+                aria-hidden={activeAuthMode !== 'idle' || !showAuthActions}
+                tabIndex={activeAuthMode === 'idle' && showAuthActions ? 0 : -1}
+                className={`home-auth-action rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-slate-100${activeAuthMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
                 style={{ color: 'var(--hero-nav-foreground)' }}
               >
                 Log in
@@ -183,17 +268,18 @@ function HomeNavigation({
                 type="button"
                 onClick={(event) => {
                   mobileAuthTrigger.current = event.currentTarget
-                  onOpenAuth('signup', event.currentTarget)
+                  onOpenAuth?.('signup', event.currentTarget)
                 }}
-                aria-hidden={authMode !== 'idle' || !showAuthActions}
-                tabIndex={authMode === 'idle' && showAuthActions ? 0 : -1}
-                className={`home-theme-link home-theme-transition home-auth-action rounded-lg px-3 py-2 text-left text-sm font-semibold${authMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
+                aria-hidden={activeAuthMode !== 'idle' || !showAuthActions}
+                tabIndex={activeAuthMode === 'idle' && showAuthActions ? 0 : -1}
+                className={`home-theme-link home-theme-transition home-auth-action rounded-lg px-3 py-2 text-left text-sm font-semibold${activeAuthMode !== 'idle' ? ' is-hiding' : ''}${!showAuthActions ? ' is-removed' : ''}`}
                 style={{ color: 'var(--hero-nav-foreground)' }}
               >
                 Sign up
               </button>
             </>
           )}
+          {appMobileActions?.(closeMenu)}
         </nav>
       )}
     </header>
@@ -234,12 +320,18 @@ function Features() {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-brand">A smoother way to go</p>
-          <h2 id="features-heading" className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-brand">
+            A smoother way to go
+          </p>
+          <h2
+            id="features-heading"
+            className="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl"
+          >
             Everything for the trip, all together
           </h2>
           <p className="mt-4 text-base leading-7 text-slate-600">
-            Keep the plan clear for the whole group, so everyone can focus on the moments that matter.
+            Keep the plan clear for the whole group, so everyone can focus on the moments that
+            matter.
           </p>
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -286,7 +378,8 @@ function ClosingCallToAction({
       >
         Bring the group, the plans, and the little details together in TripMate.
       </p>
-      {!loading && (user ? (
+      {!loading &&
+        (user ? (
           <Link
             to="/trips"
             className="home-theme-button home-theme-transition mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
@@ -337,7 +430,7 @@ export function HomePage({ initialAuthMode = 'idle' }: { initialAuthMode?: HeroA
 
   return (
     <div className="home-page-theme min-h-screen text-ink">
-      <HomeNavigation authMode={authMode} onOpenAuth={openAuth} />
+      <HomeNavigation authMode={authMode} onOpenAuth={openAuth} overlay />
       <main>
         <Hero
           authMode={authMode}
@@ -348,7 +441,7 @@ export function HomePage({ initialAuthMode = 'idle' }: { initialAuthMode?: HeroA
         <Features />
         <ClosingCallToAction onOpenAuth={openAuth} />
       </main>
-      <footer className="bg-white px-4 py-6 text-center text-sm text-slate-500">
+      <footer className="home-page-footer px-4 py-6 text-center text-sm text-slate-500">
         <p>© {new Date().getFullYear()} TripMate. Made for the trips worth remembering.</p>
       </footer>
     </div>

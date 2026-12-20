@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Compass, Plane, X } from 'lucide-react'
+import { Plane, X } from 'lucide-react'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/useAuth'
 import { Button, Card, FieldError, TextField } from '../../components/ui'
 import { applyApiFieldErrors, parseApiError } from '../../lib/parseApiError'
 import { toast } from 'sonner'
+import { HomeNavigation } from '../home/HomePage'
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -97,9 +98,14 @@ export function AuthForm({
           </button>
         </div>
       )}
-      <div className={`auth-form-content${embedded ? ' auth-form-content-embedded' : ''}`} key={mode}>
+      <div
+        className={`auth-form-content${embedded ? ' auth-form-content-embedded' : ''}`}
+        key={mode}
+      >
         <div className="mb-6">
-          <p className={`text-sm font-semibold uppercase tracking-wide ${embedded ? 'auth-glass-accent' : 'text-brand'}`}>
+          <p
+            className={`text-sm font-semibold uppercase tracking-wide ${embedded ? 'auth-glass-accent' : 'text-brand'}`}
+          >
             {isRegister ? 'Start exploring' : 'Welcome back'}
           </p>
           <h1 className={`mt-1 text-2xl font-bold ${embedded ? 'auth-glass-heading' : 'text-ink'}`}>
@@ -180,15 +186,21 @@ export function AuthForm({
             {isRegister ? 'Create account' : 'Sign in'}
           </Button>
         </form>
-        <p className={`mt-6 text-center text-sm ${embedded ? 'auth-glass-muted' : 'text-slate-500'}`}>
+        <p
+          className={`mt-6 text-center text-sm ${embedded ? 'auth-glass-muted' : 'text-slate-500'}`}
+        >
           {isRegister ? 'Already have an account?' : 'New to TripMate?'}{' '}
           <Link
             className={`font-semibold ${embedded ? 'auth-glass-accent hover:underline' : 'text-brand hover:underline'}`}
             to={`/${isRegister ? 'login' : 'register'}?returnTo=${encodeURIComponent(returnTo)}`}
-            onClick={onModeChange ? (event) => {
-              event.preventDefault()
-              onModeChange(isRegister ? 'login' : 'register')
-            } : undefined}
+            onClick={
+              onModeChange
+                ? (event) => {
+                    event.preventDefault()
+                    onModeChange(isRegister ? 'login' : 'register')
+                  }
+                : undefined
+            }
           >
             {isRegister ? 'Log in' : 'Create an account'}
           </Link>
@@ -201,16 +213,7 @@ export function AuthForm({
 export function AuthPage({ mode }: { mode: AuthMode }) {
   return (
     <div className="min-h-screen bg-canvas">
-      <header className="app-theme-header sticky top-0 z-30 border-b backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6">
-          <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg font-bold text-ink">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white">
-              <Compass aria-hidden="true" size={18} />
-            </span>
-            <span className="brand-logo">TripMate</span>
-          </Link>
-        </div>
-      </header>
+      <HomeNavigation authLinks />
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10">
         <div className="w-full max-w-md">
           <AuthForm mode={mode} />

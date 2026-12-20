@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { authApi } from './api/auth'
 import { setToken } from './auth/tokenStorage'
@@ -43,6 +43,57 @@ describe('application routes', () => {
     expect(window.location.pathname).toBe('/')
   })
 
+  it('renders the public About page', () => {
+    renderAtPath('/about')
+
+    const aboutPageHeading = screen.getByRole('heading', { level: 1, name: 'About us' })
+    expect(aboutPageHeading.parentElement?.parentElement).toHaveClass('about-page-banner')
+    const aboutHeading = screen.getByRole('heading', { level: 2, name: 'About TripMate' })
+    expect(aboutHeading.parentElement).toHaveClass('about-page-content')
+    expect(screen.getByText(/plan group trips together/i)).toBeInTheDocument()
+    const aboutMain = aboutPageHeading.closest('main')
+    expect(aboutMain).toHaveClass('about-page')
+    expect(aboutPageHeading.parentElement?.parentElement?.parentElement).toHaveClass(
+      'about-page-container',
+    )
+    expect(screen.getByText('Our story')).toBeInTheDocument()
+    expect(screen.getByText(/first brainstorm to the final itinerary/i)).toBeInTheDocument()
+    expect(document.querySelector('.about-page-footer')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'TripMate' })).toHaveClass('home-navigation-brand')
+    const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }))
+    expect(navigation.getByRole('link', { name: 'About us' })).toHaveAttribute('href', '/about')
+    expect(navigation.queryByRole('link', { name: 'Contact us' })).not.toBeInTheDocument()
+    expect(navigation.getByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login')
+    expect(navigation.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/register')
+    expect(window.location.pathname).toBe('/about')
+  })
+
+  it('renders the public Contact page with placeholder copy', () => {
+    renderAtPath('/contact')
+
+    expect(screen.getByRole('heading', { name: 'Contact us' })).toBeInTheDocument()
+    expect(screen.getByText(/placeholder contact page/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'TripMate' })).toHaveClass('home-navigation-brand')
+    expect(
+      within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('link', {
+        name: 'Sign up',
+      }),
+    ).toHaveAttribute('href', '/register')
+    expect(window.location.pathname).toBe('/contact')
+  })
+
+  it('uses the homepage navbar on the invitation page', () => {
+    renderAtPath('/invitations/accept')
+
+    expect(screen.getByText(/invitation link is missing its token/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'TripMate' })).toHaveClass('home-navigation-brand')
+    expect(
+      within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('link', {
+        name: 'About us',
+      }),
+    ).toHaveAttribute('href', '/about')
+  })
+
   it('keeps logged-in visitors on the root route and offers their dashboard', async () => {
     setToken('saved-session-token')
     renderAtPath('/')
@@ -58,6 +109,13 @@ describe('application routes', () => {
   it('returns to the homepage when signing out', async () => {
     setToken('saved-session-token')
     renderAtPath('/trips')
+
+    const navigation = await screen.findByRole('navigation', { name: 'Main navigation' })
+    expect(within(navigation).getByRole('link', { name: 'My trips' })).toHaveAttribute(
+      'href',
+      '/trips',
+    )
+    expect(screen.getByRole('link', { name: 'TripMate' })).toHaveClass('home-navigation-brand')
 
     const signOutButtons = await screen.findAllByRole('button', { name: 'Sign out' })
     fireEvent.click(signOutButtons[0])
@@ -79,6 +137,12 @@ describe('application routes', () => {
 
     expect(screen.getByRole('heading', { name: 'Sign in to TripMate' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'TripMate' })).toHaveClass('home-navigation-brand')
+    expect(
+      within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('link', {
+        name: 'About us',
+      }),
+    ).toHaveAttribute('href', '/about')
     expect(screen.getByRole('button', { name: 'Close authentication form' })).toBeInTheDocument()
   })
 
@@ -87,19 +151,22 @@ describe('application routes', () => {
 
     expect(screen.getByRole('heading', { name: 'Create your account' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'TripMate' })).toHaveClass('home-navigation-brand')
     expect(screen.getByLabelText('Full name')).toBeInTheDocument()
   })
 
-  it('carries the selected homepage theme into the login page', async () => {
+  it('keeps navigation text green after selecting a different carousel slide', async () => {
     renderAtPath('/')
 
     fireEvent.click(screen.getByRole('button', { name: /Go to slide 2:/ }))
     fireEvent.click(screen.getAllByRole('button', { name: 'Log in' })[0])
 
     expect(await screen.findByRole('heading', { name: 'Sign in to TripMate' })).toBeInTheDocument()
-    expect(document.querySelector('[data-app-theme]')).toHaveAttribute('data-app-theme', 'beach')
-    expect(document.querySelector('[data-app-theme]')?.getAttribute('style')).toContain(
-      '--app-brand-rgb: 7 94 97',
-    )
+    expect(document.querySelector('[data-app-theme]')).not.toBeInTheDocument()
+    expect(
+      document
+        .querySelector<HTMLElement>('.app-theme-root')
+        ?.style.getPropertyValue('--hero-nav-foreground'),
+    ).toBe('#075e61')
   })
 })

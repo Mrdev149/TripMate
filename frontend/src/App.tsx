@@ -4,6 +4,8 @@ import { AuthProvider } from './auth/AuthProvider'
 import { AdminRoute, ProtectedRoute, PublicOnlyRoute } from './auth/RouteGuards'
 import { AppLayout } from './components/AppLayout'
 import { SessionExpiryRedirect } from './components/SessionExpiryRedirect'
+import { AboutPage } from './features/home/AboutPage'
+import { ContactPage } from './features/home/ContactPage'
 import { HomePage } from './features/home/HomePage'
 import { InvitationPage } from './features/invitations/InvitationPage'
 import { TripsPage } from './features/trips/TripsPage'
@@ -46,6 +48,8 @@ export default function App() {
                   </PublicOnlyRoute>
                 }
               />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/contact" element={<ContactPage />} />
               <Route path="/invitations/accept" element={<InvitationPage />} />
               <Route path="/" element={<HomePage />} />
               <Route
